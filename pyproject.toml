@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pythainlp"
-version = "5.4.0"
+version = "5.4.1"
 description = "Thai Natural Language Processing library"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -325,7 +325,7 @@ include = [
 skips = ["B110"]
 
 [tool.bumpversion]
-current_version = "5.4.0"
+current_version = "5.4.1"
 commit = true
 # Tag the merged commit on main by hand (see release.md).
 tag = false

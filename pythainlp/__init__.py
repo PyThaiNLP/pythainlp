@@ -4,7 +4,7 @@
 
 """PyThaiNLP, a Thai natural language processing library."""
 
-__version__ = "5.4.0"
+__version__ = "5.4.1"
 
 thai_consonants: str = (
     "กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ"  # 44 chars

@@ -19,6 +19,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `sent_tokenize()`: with `whitespace` or `whitespace+newline`, a word list
+  that ends with a separator no longer gets an empty last sentence ([#1617])
+
+[#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
+
 ## [5.4.1] - 2026-12-07
 
 ### Fixed

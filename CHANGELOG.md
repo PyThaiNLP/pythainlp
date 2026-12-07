@@ -19,6 +19,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [5.4.1] - 2026-12-07
+
 ### Fixed
 
 - `tokenize.longest`: an unknown "า" joins the previous token, like "ะ"
@@ -459,6 +461,7 @@ The minimum Python version is now 3.9.
 
 ---
 
+[5.4.1]: https://github.com/PyThaiNLP/pythainlp/compare/v5.4.0...v5.4.1
 [5.4.0]: https://github.com/PyThaiNLP/pythainlp/compare/v5.3.8...v5.4.0
 [5.3.8]: https://github.com/PyThaiNLP/pythainlp/compare/v5.3.7...v5.3.8
 [5.3.7]: https://github.com/PyThaiNLP/pythainlp/compare/v5.3.6...v5.3.7

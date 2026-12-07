@@ -134,6 +134,8 @@ pip install -e ".[dev]"
     If [the CI][ci] run is [successful][actions],
     then the release will be published on both
     the GitHub release page and the [Python Package Index][pypi].
+    The upload to PyPI uses [Trusted Publishing](#trusted-publishing),
+    so it needs no API token.
 
 13. **Create the maintenance branch**
 
@@ -148,6 +150,34 @@ pip install -e ".[dev]"
     gets the version bump, the change log, and the tag. Keep the `dev`
     version string if it differs.
 
+## Trusted Publishing
+
+The "Publish to PyPI" job in [the CI][ci] publishes with
+[Trusted Publishing][trusted-publishing]. PyPI accepts a short-lived
+OpenID Connect (OIDC) token that GitHub Actions issues to that job, so the
+repository stores no PyPI API token.
+
+An owner of the `pythainlp` project on PyPI sets this up once. In the
+project's "Publishing" settings, add a GitHub publisher with:
+
+- Owner: `PyThaiNLP`
+- Repository name: `pythainlp`
+- Workflow name: `pypi-publish.yml`
+- Environment name: `pypi`
+
+GitHub creates the `pypi` environment the first time the job runs. A
+repository admin can also create it in advance, in the repository's
+Settings → Environments, and limit it to tags that match `v*` or require a
+reviewer before each upload.
+
+After the first release that publishes this way, delete the
+`PYPI_API_TOKEN` repository secret and revoke the token on PyPI.
+
+With Trusted Publishing, the publish step also uploads a
+[PEP 740][pep740] attestation for each file, and PyPI shows it on the
+file's page. The Sigstore bundles and build provenance attached to the
+GitHub Release (see `SECURITY.md`) are unchanged.
+
 [semver]: https://semver.org/
 [keepachangelog]: https://keepachangelog.com/en/1.0.0/
 [bump-my-version]: https://github.com/callowayproject/bump-my-version
@@ -155,3 +185,5 @@ pip install -e ".[dev]"
 [ci]: https://github.com/PyThaiNLP/pythainlp/blob/dev/.github/workflows/pypi-publish.yml
 [actions]: https://github.com/PyThaiNLP/pythainlp/actions/workflows/pypi-publish.yml
 [pypi]: https://pypi.org/project/pythainlp/
+[trusted-publishing]: https://docs.pypi.org/trusted-publishers/
+[pep740]: https://peps.python.org/pep-0740/

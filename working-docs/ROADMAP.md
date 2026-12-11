@@ -211,10 +211,13 @@ Entry format:
   The part-of-speech filter is ignored.
 - **`remove-repeated-ngrams-zero`** `pythainlp/lm/text_util.py`:
   `remove_repeated_ngrams`. Slice `[-0:]` returns the whole list.
-- **`remove-repeated-ngrams-tail`** `pythainlp/lm/text_util.py`:
-  `remove_repeated_ngrams`. With `n` longer than the list,
-  `(["a","b","c"], 5)` returns `["a","b","c","b","c"]`. Expected:
-  `["a","b","c"]`.
+- **`remove-repeated-ngrams-reextend`** `pythainlp/lm/text_util.py`:
+  `remove_repeated_ngrams`. After a repeated n-gram is skipped, the next
+  n-gram is added in full, so some words come back twice:
+  `(["a","b","c","x","a","b","c","y"], 3)` returns
+  `["a","b","c","x","a","b","b","c","y"]`. Expected: the output is not
+  longer than the input.
+  Pinning test: `test_bug_skipped_ngram_readds_words`.
 - **`ngram-gen-tie-bias`** `pythainlp/generate/core.py`:
   `Trigram.gen_sentence` and `Bigram.gen_sentence`. With equal
   probabilities, `probs.index(random.choice(...))` always picks the first

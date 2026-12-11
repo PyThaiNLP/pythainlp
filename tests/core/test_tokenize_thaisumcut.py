@@ -261,11 +261,41 @@ class SplitIntoSentencesTestCase(unittest.TestCase):
             ["ผมไปโรงเรียนครับ", "วันนี้อากาศดีค่ะ"],
         )
 
-    def test_placeholder_leak(self) -> None:
-        # BUG-LEDGER: thaisumcut-placeholder-leak
-        # Nested protection leaves a placeholder in the output.
-        # Expected: ["เขามีแต่หลังจากไป"].
+    def test_overlapping_protected_phrases_are_restored(self) -> None:
         self.assertEqual(
             self.segmentor.split_into_sentences("เขามีแต่หลังจากไป"),
-            ["เขามีแต่<langjak>ไป"],
+            ["เขามีแต่หลังจากไป"],
+        )
+        for first in PROTECTED_PHRASES:
+            for second in PROTECTED_PHRASES:
+                with self.subTest(text=first + second):
+                    sentences = self.segmentor.split_into_sentences(
+                        first + second
+                    )
+                    self.assertFalse(any("<" in s for s in sentences))
+
+    def test_split_protected_phrases_keep_no_placeholder(self) -> None:
+        # Splitting can replace or strip the spaces around "ณ ตอนนั้น",
+        # or put a "<stop>" between "จึง" and the placeholder for "ทำให้".
+        for text in (
+            "จึงทำให้ ณ ตอนนั้น",
+            " ณ ตอนนั้นจึงทำให้",
+            "หรือ ณ ตอนนั้น",
+            "จึง เขาและ จึงทำให้",
+        ):
+            with self.subTest(text=text):
+                sentences = self.segmentor.split_into_sentences(text)
+                self.assertFalse(any("<" in s for s in sentences))
+                self.assertEqual(
+                    "".join("".join(sentences).split()),
+                    "".join(text.split()),
+                )
+
+    # BUG-LEDGER: thaisumcut-stop-insert-offset
+    def test_bug_second_stop_lands_early(self) -> None:
+        # The second "<stop>" for a keyword lands one token early.
+        # Expected: ["จึง เขาและ จึงไป"].
+        self.assertEqual(
+            self.segmentor.split_into_sentences("จึง เขาและ จึงไป"),
+            ["จึง เขาและ จึง", "ไป"],
         )

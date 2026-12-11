@@ -19,6 +19,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `tokenize.thaisumcut`: placeholders such as `<langjak>` no longer leak into
+  sentences when protected phrases overlap or are split ([#1623])
+
+[#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
+
 ## [5.4.1] - 2026-12-07
 
 ### Fixed

@@ -169,6 +169,29 @@ _RESTORE: tuple[tuple[str, str], ...] = (
     ("<doi>สัจจริง", "โดยสัจจริง"),
 )
 
+
+def _placeholder_texts() -> tuple[tuple[str, str], ...]:
+    """
+    Pair each placeholder in _RESTORE with the text it stands for.
+
+    In a pair such as ("จึง<tamhai>", "จึงทำให้"), the text around the
+    placeholder is the same on both sides.
+    """
+    pairs: dict[str, str] = {}
+    for protected, phrase in _RESTORE:
+        start = protected.index("<")
+        end = protected.index(">") + 1
+        pairs[protected[start:end]] = phrase[
+            start : len(phrase) - len(protected) + end
+        ]
+    return tuple(pairs.items())
+
+
+# Restore a placeholder on its own when _RESTORE leaves it, because it lost
+# the text around it: a later protected phrase took part of that text, or
+# splitting put a "<stop>" or changed a space next to the placeholder.
+_PLACEHOLDERS: tuple[tuple[str, str], ...] = _placeholder_texts()
+
 # Words that start a new sentence unless a space follows soon after them:
 # (keyword, distance from the keyword to the end of the tokens,
 # distance from the keyword to the space) in token positions.
@@ -335,6 +358,11 @@ def _replace_all(text: str, pairs: tuple[tuple[str, str], ...]) -> str:
     return text
 
 
+def _restore(text: str) -> str:
+    """Restore the protected phrases, then any placeholder left over."""
+    return _replace_all(_replace_all(text, _RESTORE), _PLACEHOLDERS)
+
+
 def _mark_boundaries(text: str) -> str:
     for pattern, repl in _BOUNDARY_RULES:
         text = pattern.sub(repl, text)
@@ -368,7 +396,7 @@ class ThaiSentenceSegmentor:
                 text = _split_around_keyword(text, keyword, end_gap, near_gap)
 
         text = _mark_boundaries(text)
-        text = _replace_all(text, _RESTORE)
+        text = _restore(text)
         text = text.replace("?", "?<stop>")
         text = text.replace("!", "!<stop>")
         text = text.replace("<prd>", ".")

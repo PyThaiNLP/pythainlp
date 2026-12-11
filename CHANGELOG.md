@@ -19,6 +19,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `thaiword_to_time()`: an hour above 23 or a minute above 59 raises
+  `ValueError` instead of returning a string such as "13:321" ([#1618])
+
+[#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
+
 ## [5.4.1] - 2026-12-07
 
 ### Fixed

@@ -160,11 +160,14 @@ Entry format:
   that ends with a separator, such as `["ก", " ", "ข", " "]`, gets an extra
   empty sentence: `[["ก"], ["ข"], []]`. Expected: `[["ก"], ["ข"]]`.
   Pinning test: `test_whitespace_engines_word_list_trailing_separator`.
-- **`thaisumcut-placeholder-leak`** `pythainlp/tokenize/thaisumcut.py`.
-  Placeholder text can leak into the output. Overlapping protected
-  phrases break the restore step. `split_into_sentences("เขามีแต่หลังจากไป")`
-  returns `["เขามีแต่<langjak>ไป"]`. Expected: `["เขามีแต่หลังจากไป"]`.
-  Pinning test: `test_placeholder_leak`.
+- **`thaisumcut-stop-insert-offset`** `pythainlp/tokenize/thaisumcut.py`:
+  `_split_around_keyword`. When it inserts two "<stop>" marks, the second
+  one uses a position from before the first insert, so it lands one token
+  early. `split_into_sentences("จึง เขาและ จึงไป")` returns
+  `["จึง เขาและ จึง", "ไป"]`. Expected: `["จึง เขาและ จึงไป"]`. The mark can
+  also land inside a protected phrase and split it:
+  `"จึง เขาและ จึงทำให้"` gives `["จึง เขาและ จึง", "ทำให้"]`.
+  Pinning test: `test_bug_second_stop_lands_early`.
 - **`sent-tokenize-strip-misaligns-words`** `pythainlp/tokenize/core.py`:
   `sent_tokenize`. A word list with `keep_whitespace=False` and an engine
   other than `crfcut`, `whitespace`, or `whitespace+newline` maps word

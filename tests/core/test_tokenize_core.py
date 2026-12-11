@@ -406,13 +406,17 @@ class SentTokenizeDispatchTestCase(unittest.TestCase):
                     )
 
     def test_whitespace_engines_word_list_trailing_separator(self) -> None:
-        # BUG-LEDGER: whitespace-trailing-append
+        cases: tuple[tuple[list[str], list[list[str]]], ...] = (
+            (["ก", " ", "ข", " "], [["ก"], ["ข"]]),
+            (["ก", " "], [["ก"]]),
+        )
         for engine in ("whitespace", "whitespace+newline"):
-            with self.subTest(engine=engine):
-                self.assertEqual(
-                    sent_tokenize(["ก", " ", "ข", " "], engine=engine),
-                    [["ก"], ["ข"], []],
-                )
+            for words, expected in cases:
+                with self.subTest(engine=engine, words=words):
+                    self.assertEqual(
+                        sent_tokenize(words, engine=engine),
+                        expected,
+                    )
 
     def test_unknown_engine(self) -> None:
         for text in (TEXT, ["ก", "ข"]):

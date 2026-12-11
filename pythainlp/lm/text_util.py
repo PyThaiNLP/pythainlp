@@ -79,7 +79,19 @@ def _add_ngram(output_list: list[str], ngram: tuple[str, ...], n: int) -> None:
 
 
 def _add_tail(output_list: list[str], tail: list[str]) -> None:
-    """Add the words after the last full n-gram, skipping adjacent repeats."""
-    for char in tail:
+    """
+    Add the words after the last full n-gram, skipping adjacent repeats.
+
+    Words that the output already ends with are not added again.
+    """
+    for char in tail[_overlap(output_list, tail) :]:
         if not output_list or output_list[-1] != char:
             output_list.append(char)
+
+
+def _overlap(output_list: list[str], tail: list[str]) -> int:
+    """Return the length of the longest output end that starts the tail."""
+    for size in range(min(len(output_list), len(tail)), 0, -1):
+        if output_list[len(output_list) - size :] == tail[:size]:
+            return size
+    return 0

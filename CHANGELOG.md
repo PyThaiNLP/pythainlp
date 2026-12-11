@@ -19,6 +19,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `tokenize.nercut`: a named entity is no longer lost when the next word
+  starts another entity or has a tag outside `taglist` ([#1621])
+
+[#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
+
 ## [5.4.1] - 2026-12-07
 
 ### Fixed

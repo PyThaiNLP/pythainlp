@@ -19,6 +19,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `remove_repeated_ngrams()`: with `n` of 3 or more, the last words are no
+  longer added again ([#1622])
+
+[#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
+
 ## [5.4.1] - 2026-12-07
 
 ### Fixed

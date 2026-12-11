@@ -16,6 +16,8 @@ from pythainlp.lm import calculate_ngram_counts, remove_repeated_ngrams
 
 # (word list, n, outcome)
 # The outcome is ["ok", result] or ["exc", exception name, message].
+# Cases that repeated the trailing words were updated when that bug was
+# fixed.
 GOLDEN: list[list[Any]] = [
     [["เอา", "เอา", "แบบ", "ไหน"], 1, ["ok", ["เอา", "แบบ", "ไหน"]]],
     [[], 2, ["ok", []]],
@@ -30,7 +32,7 @@ GOLDEN: list[list[Any]] = [
     [["a", "b"], 0, ["ok", ["a", "b"]]],
     [["a", "b"], -1, ["ok", ["a", "b"]]],
     [["a", "b", "a"], 1, ["ok", ["a", "b"]]],
-    [["a", "b", "c"], 5, ["ok", ["a", "b", "c", "b", "c"]]],
+    [["a", "b", "c"], 5, ["ok", ["a", "b", "c"]]],
     [["a", "a", "b", "b"], 2, ["ok", ["a", "a", "b", "b"]]],
     [None, 2, ["ok", None]],
     ["abc", 2, ["ok", ["a", "b", "c"]]],
@@ -52,11 +54,7 @@ GOLDEN: list[list[Any]] = [
             "'<=' not supported between instances of 'str' and 'int'",
         ],
     ],
-    [
-        ["a", "b", "c", "d"],
-        4,
-        ["ok", ["a", "b", "c", "d", "b", "c", "d", "c", "d"]],
-    ],
+    [["a", "b", "c", "d"], 4, ["ok", ["a", "b", "c", "d"]]],
     [["a", "b", "a", "c"], 2, ["ok", ["a", "b", "a", "c"]]],
     [["x", "x", "x", "x", "x", "x", "x", "x"], 3, ["ok", ["x", "x", "x"]]],
     [
@@ -77,11 +75,7 @@ GOLDEN: list[list[Any]] = [
     [["c", "a"], 3, ["ok", ["c", "a"]]],
     [["a"], -1, ["ok", ["a"]]],
     [["a", "c", "a"], 2, ["ok", ["a", "c", "a"]]],
-    [
-        ["b", "c", "a", "c", "a"],
-        4,
-        ["ok", ["b", "c", "a", "c", "a", "c", "a", "c", "a"]],
-    ],
+    [["b", "c", "a", "c", "a"], 4, ["ok", ["b", "c", "a", "c", "a"]]],
     [["b", "a", "c", "a"], 2, ["ok", ["b", "a", "c", "a"]]],
     [["b", "c", "a", "c"], 1, ["ok", ["b", "c", "a"]]],
     [["a", "c", "b", "a", "a"], 3, ["ok", ["a", "c", "b", "a", "a"]]],
@@ -164,12 +158,35 @@ class RemoveRepeatedNgramsTestCase(unittest.TestCase):
             remove_repeated_ngrams(["a", "b", "a", "c"], 1), ["a", "b", "c"]
         )
 
-    # BUG-LEDGER: remove-repeated-ngrams-tail
-    def test_bug_n_longer_than_list_repeats_words(self) -> None:
-        """Tail words are re-added after the last n-gram; expected: no repeat."""
+    def test_trailing_words_are_not_repeated(self) -> None:
+        """A list with no repeated n-gram comes back unchanged."""
+        long_list = [str(i) for i in range(1000)]
+        cases: tuple[tuple[list[str], int], ...] = (
+            (["a", "b", "c"], 3),
+            (["a", "b", "c"], 4),
+            (["a", "b", "c"], 5),
+            (["a", "b", "c", "d"], 3),
+            (["a", "b", "c", "d", "e"], 4),
+            (["ผม", "ชอบ", "กิน", "ข้าว"], 3),
+            (long_list, 3),
+            (long_list, 1000),
+        )
+        for words, n in cases:
+            with self.subTest(words=words[:5], n=n):
+                self.assertEqual(remove_repeated_ngrams(list(words), n), words)
+
+    # BUG-LEDGER: remove-repeated-ngrams-reextend
+    def test_bug_skipped_ngram_readds_words(self) -> None:
+        """
+        After a skipped repeat, the next n-gram is added in full.
+
+        The output is longer than the input. Expected: not longer.
+        """
         self.assertEqual(
-            remove_repeated_ngrams(["a", "b", "c"], 5),
-            ["a", "b", "c", "b", "c"],
+            remove_repeated_ngrams(
+                ["a", "b", "c", "x", "a", "b", "c", "y"], 3
+            ),
+            ["a", "b", "c", "x", "a", "b", "b", "c", "y"],
         )
 
 

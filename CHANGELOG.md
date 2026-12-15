@@ -19,6 +19,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `bleu_score()`: break reference length ties in favor of the shorter reference
+  ([#1624])
+
+[#1624]: https://github.com/PyThaiNLP/pythainlp/pull/1624
+
 ## [5.4.1] - 2026-12-07
 
 ### Fixed

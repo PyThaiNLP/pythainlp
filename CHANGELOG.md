@@ -21,9 +21,15 @@ and this project adheres to
 
 ### Fixed
 
+- `sent_tokenize()`: with `whitespace` or `whitespace+newline`, a word list
+  that ends with a separator no longer gets an empty last sentence ([#1617])
+- `thaiword_to_time()`: an hour above 23 or a minute above 59 raises
+  `ValueError` instead of returning a string such as "13:321" ([#1618])
 - `tokenize.nercut`: a named entity is no longer lost when the next word
   starts another entity or has a tag outside `taglist` ([#1621])
 
+[#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
+[#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
 [#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
 
 ## [5.4.1] - 2026-12-07

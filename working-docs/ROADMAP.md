@@ -145,21 +145,12 @@ Entry format:
 - **`numtoword-ed-duplicate`** `pythainlp/util/numtoword.py`.
   The "เอ็ด" rule is applied in both `_num_to_thaiword_block` and
   `num_to_thaiword`. Results are correct; the code is redundant.
-- **`thaiword-to-time-range`** `pythainlp/util/time.py`: `thaiword_to_time`.
-  Input "บ่ายโมงครึ่งตีสองสิบเอ็ด" with `padding=False` returns "13:321".
-  A minute above 59 or an hour above 23 is not checked. Expected:
-  `ValueError`.
 
 #### Tokenize
 
 - **`sent-tokenize-crfcut-segments`** `pythainlp/tokenize/core.py`:
   `sent_tokenize`. With `crfcut`, a list input ignores `segments`.
   Pinning test: `test_word_list_input_crfcut_ignores_segments`.
-- **`whitespace-trailing-append`** `pythainlp/tokenize/core.py`:
-  `sent_tokenize`. With `whitespace` or `whitespace+newline`, a word list
-  that ends with a separator, such as `["ก", " ", "ข", " "]`, gets an extra
-  empty sentence: `[["ก"], ["ข"], []]`. Expected: `[["ก"], ["ข"]]`.
-  Pinning test: `test_whitespace_engines_word_list_trailing_separator`.
 - **`thaisumcut-placeholder-leak`** `pythainlp/tokenize/thaisumcut.py`.
   Placeholder text can leak into the output. Overlapping protected
   phrases break the restore step. `split_into_sentences("เขามีแต่หลังจากไป")`

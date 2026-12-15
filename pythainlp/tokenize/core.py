@@ -496,9 +496,7 @@ def _split_at_separators(
             sentence = []
         else:
             sentence.append(w)
-        if i + 1 == len(words):
-            # BUG-LEDGER: whitespace-trailing-append
-            # A trailing separator also appends an empty sentence.
+        if i + 1 == len(words) and sentence:
             result.append(sentence)
     return result
 

@@ -5,11 +5,48 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from functools import lru_cache
+from typing import TYPE_CHECKING, Optional
 
 from pythainlp.corpus.common import thai_profanity_words, thai_words
 from pythainlp.tokenize import word_tokenize
 from pythainlp.util.trie import dict_trie
+
+if TYPE_CHECKING:
+    from pythainlp.util.trie import Trie
+
+
+@lru_cache(maxsize=1)
+def _merged_trie(words: frozenset[str], profanity: frozenset[str]) -> Trie:
+    """
+    Return a dictionary trie of Thai words and profanity words.
+
+    Keep the last trie, because building it takes much longer than
+    tokenizing a short text. Tokenizers only read the trie.
+
+    :param frozenset[str] words: Thai words
+    :param frozenset[str] profanity: profanity words
+    :return: trie of Thai words and profanity words
+    :rtype: pythainlp.util.Trie
+    """
+    return dict_trie(dict_source=words | profanity)
+
+
+def _profanity_dict(
+    custom_words: Optional[set[str]],
+) -> tuple[frozenset[str], Trie]:
+    """
+    Return the profanity words and the dictionary trie to tokenize with.
+
+    :param Optional[set[str]] custom_words: additional profanity words
+    :return: profanity words, and a trie of Thai words and profanity words
+    :rtype: tuple[frozenset[str], pythainlp.util.Trie]
+    """
+    profanity_set = thai_profanity_words()
+    if custom_words:
+        profanity_set = profanity_set.union(custom_words)
+    # Merge thai_words and profanity_set for better tokenization
+    return profanity_set, _merged_trie(thai_words(), profanity_set)
 
 
 def contains_profanity(
@@ -44,15 +81,7 @@ def contains_profanity(
     if not text:
         return False
 
-    profanity_set = set(thai_profanity_words())
-    if custom_words:
-        profanity_set.update(custom_words)
-
-    # Create custom dictionary that merges thai_words and profanity_set
-    # for better tokenization
-    custom_dict_set = set(thai_words())
-    custom_dict_set.update(profanity_set)
-    custom_dict = dict_trie(dict_source=custom_dict_set)
+    profanity_set, custom_dict = _profanity_dict(custom_words)
 
     tokens = word_tokenize(text, custom_dict=custom_dict, engine=engine)
 
@@ -93,15 +122,7 @@ def find_profanity(
     if not text:
         return []
 
-    profanity_set = set(thai_profanity_words())
-    if custom_words:
-        profanity_set.update(custom_words)
-
-    # Create custom dictionary that merges thai_words and profanity_set
-    # for better tokenization
-    custom_dict_set = set(thai_words())
-    custom_dict_set.update(profanity_set)
-    custom_dict = dict_trie(dict_source=custom_dict_set)
+    profanity_set, custom_dict = _profanity_dict(custom_words)
 
     tokens = word_tokenize(text, custom_dict=custom_dict, engine=engine)
 
@@ -147,15 +168,7 @@ def censor_profanity(
     if not text:
         return text
 
-    profanity_set = set(thai_profanity_words())
-    if custom_words:
-        profanity_set.update(custom_words)
-
-    # Create custom dictionary that merges thai_words and profanity_set
-    # for better tokenization
-    custom_dict_set = set(thai_words())
-    custom_dict_set.update(profanity_set)
-    custom_dict = dict_trie(dict_source=custom_dict_set)
+    profanity_set, custom_dict = _profanity_dict(custom_words)
 
     tokens = word_tokenize(
         text, custom_dict=custom_dict, engine=engine, keep_whitespace=True

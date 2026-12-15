@@ -368,7 +368,8 @@ def thaiword_to_time(text: str, padding: bool = True) -> str:
     :param bool padding: zero-pad the hour if True
     :return: time string
     :rtype: str
-    :raises ValueError: if the text is not a valid Thai time
+    :raises ValueError: if the text is not a valid Thai time, or if the
+        hour is above 23 or the minute is above 59
 
     :Example:
 
@@ -393,7 +394,14 @@ def thaiword_to_time(text: str, padding: bool = True) -> str:
     if not hour_text:
         raise ValueError("Cannot find any Thai word for hour.")
 
+    minute_text = _minute_text(minute)
+    if int(hour_text) > 23 or int(minute_text) > 59:
+        raise ValueError(
+            f"Time '{hour_text}:{minute_text}' is out of range;"
+            " the hour must be 0 to 23 and the minute 0 to 59."
+        )
+
     if padding and len(hour_text) == 1:
         hour_text = "0" + hour_text
 
-    return hour_text + ":" + _minute_text(minute)
+    return hour_text + ":" + minute_text

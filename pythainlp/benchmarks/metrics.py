@@ -273,13 +273,13 @@ def bleu_score(
     total_counts = [0] * max_ngram
 
     for hyp_tokens, ref_tokens_group in zip(hyp_tokens_list, refs_tokens_list):
-        total_hyp_length += len(hyp_tokens)
+        hyp_len = len(hyp_tokens)
+        total_hyp_length += hyp_len
 
-        # Find the reference length closest to hypothesis length
-        ref_lengths = [len(ref) for ref in ref_tokens_group]
-        closest_ref_len = min(
-            ref_lengths,
-            key=lambda ref_len: (abs(ref_len - len(hyp_tokens)), ref_len),
+        # Minimize distance first, then reference length.
+        ref_lengths = map(len, ref_tokens_group)
+        _, closest_ref_len = min(
+            (abs(ref_len - hyp_len), ref_len) for ref_len in ref_lengths
         )
         total_ref_length += closest_ref_len
 

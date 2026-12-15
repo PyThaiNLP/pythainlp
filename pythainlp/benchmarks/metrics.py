@@ -208,7 +208,9 @@ def bleu_score(
 
     This is a pure Python implementation of BLEU (Bilingual Evaluation
     Understudy) metric that automatically tokenizes Thai text using
-    PyThaiNLP before calculating the score.
+    PyThaiNLP before calculating the score. When two reference lengths
+    are equally close to the hypothesis length, the shorter one determines
+    the brevity penalty.
 
     :param Union[list[str], list[list[str]]] references: reference
         translations, either a list of strings (one reference per
@@ -276,7 +278,8 @@ def bleu_score(
         # Find the reference length closest to hypothesis length
         ref_lengths = [len(ref) for ref in ref_tokens_group]
         closest_ref_len = min(
-            ref_lengths, key=lambda ref_len: abs(ref_len - len(hyp_tokens))
+            ref_lengths,
+            key=lambda ref_len: (abs(ref_len - len(hyp_tokens)), ref_len),
         )
         total_ref_length += closest_ref_len
 

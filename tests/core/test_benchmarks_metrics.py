@@ -647,9 +647,11 @@ GOLDEN: list[list[Any]] = [
 ]
 
 
+# The expected digest uses shorter references to break length ties.
+# It is reproducible on the old scorer by sorting each group by length.
 GRID_COUNT = 1276
 GRID_DIGEST = (
-    "a0be25bcb1e349e0f030a071ca99fd71e9ded0785f99323858efb6751ce04199"
+    "442966d5aa95351db396b47b8e93f5e21e88dce48b50ea10a6af3d53787f860b"
 )
 
 
@@ -741,6 +743,15 @@ class BleuScoreCharacterizationTestCase(unittest.TestCase):
         score = self._run([["a b", "a b c d e"]], ["a b c"])
         self.assertEqual(score["ref_length"], 2)
 
+    def test_reference_length_tie_prefers_shorter(self) -> None:
+        references = ["a b c d e", "a b c"]
+        for refs in (references, references[::-1]):
+            with self.subTest(refs=refs):
+                score = self._run([refs], ["a b c d"])
+                self.assertEqual(score["ref_length"], 3)
+                self.assertEqual(score["bp"], 1.0)
+                self.assertEqual(score["bleu"], 100.0)
+
     def test_changed_behavior(self) -> None:
         """Pin the behavior of empty hypotheses and length mismatch."""
         mismatch = "The number of references ({}) and hypotheses ({}) must be"
@@ -765,8 +776,8 @@ class BleuScoreCharacterizationTestCase(unittest.TestCase):
                 self.assertEqual(score["bleu"], 0.0)
                 self.assertEqual(score["hyp_length"], 0)
 
-    def test_unchanged_behavior_grid(self) -> None:
-        """Outcomes for equal-length inputs match the pre-change code."""
+    def test_reference_length_grid(self) -> None:
+        """Check all seeded scores, including reference length ties."""
         count, digest = _grid_digest(bleu_score)
         self.assertEqual(count, GRID_COUNT)
         self.assertEqual(digest, GRID_DIGEST)

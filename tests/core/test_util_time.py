@@ -121,16 +121,14 @@ _FORMAT_ERR: tuple[tuple[int, int, int, Optional[str], Optional[str], str], ...]
     (23, 59, 1, "x", "x", "Time format not supported: x"),
 )
 
+_RANGE_ERR = "Time '{}' is out of range; the hour must be 0 to 23 and the minute 0 to 59."
+
 _TW_OK: tuple[tuple[str, bool, str], ...] = (
-    ("เที่ยงกสิบเอ็ดสี่ยี่สิบตีห้ายี่", True, "12:177"),
     ("ตีห้าตีสี่", True, "05:00"),
     ("ทุ่มเที่ยงคืนๆ", False, "19:00"),
     ("หกโมงเช้า", False, "6:00"),
-    ("โมงเย็นเที่ยงคืนสามสองตีหนึ่งตีห้าตีห้า", True, "25:16"),
     ("นาทีเที่ยงคืนบ่ายเที่ยงคืน", True, "00:13"),
-    ("บ่ายโมงครึ่งตีสองสิบเอ็ด", False, "13:321"),
     ("หนึ่งทุ่มกว่า", True, "19:00"),
-    ("ยี่โมงเช้าเจ็ดสิบเอ็ดสองตีห้า", True, "08:78"),
     ("บ่ายสี่สองหกโมงเย็น", True, "16:00"),
     ("ยี่นาฬิกาสิบ", True, "02:10"),
     ("ตีสามสิบห้า", True, "03:15"),
@@ -162,11 +160,16 @@ _TW_ERR: tuple[tuple[str, bool, type[Exception], str], ...] = (
     ("ตีสิบห้า", True, ValueError, "Cannot find any Thai word for time affix."),
     ("ตี", True, ValueError, "Cannot find any Thai word for time affix."),
     ("", True, ValueError, "Cannot find any Thai word for time affix."),
+    ("เที่ยงกสิบเอ็ดสี่ยี่สิบตีห้ายี่", True, ValueError, _RANGE_ERR.format("12:177")),
+    ("โมงเย็นเที่ยงคืนสามสองตีหนึ่งตีห้าตีห้า", True, ValueError, _RANGE_ERR.format("25:16")),
+    ("บ่ายโมงครึ่งตีสองสิบเอ็ด", False, ValueError, _RANGE_ERR.format("13:321")),
+    ("ยี่โมงเช้าเจ็ดสิบเอ็ดสองตีห้า", True, ValueError, _RANGE_ERR.format("8:78")),
 )
 # fmt: on
 
 _NO_AFFIX = "Cannot find any Thai word for time affix."
 _NO_HOUR = "Cannot find any Thai word for hour."
+_OUT_OF_RANGE = "is out of range"
 
 
 _FUZZ_EXTRA = ("กว่า", "ๆ", "ครึ่ง", "นาที", "ก", "สิบ", "เอ็ด", "ยี่", "ตี")
@@ -191,10 +194,7 @@ def _time_outcome(text: str, padding: bool) -> str:
 
 
 def _out_of_range(outcome: str) -> bool:
-    if outcome.startswith("!"):
-        return False
-    hour, minute = outcome.split(":")
-    return int(hour) > 23 or int(minute) > 59
+    return outcome.startswith("!ValueError:") and _OUT_OF_RANGE in outcome
 
 
 GRID_SIZE = 4000
@@ -289,9 +289,6 @@ class ThaiwordToTimeTestCase(unittest.TestCase):
         self.assertEqual(thaiword_to_time("ตีสามเที่ยงสิบ"), "03:10")
         self.assertEqual(thaiword_to_time("ตีสามเที่ยงวันสิบห้า"), "03:15")
         self.assertEqual(thaiword_to_time("ตีสามสิบห้าเที่ยงครึ่ง"), "03:30")
-        self.assertEqual(
-            thaiword_to_time("โมงเย็นเที่ยงคืนสามสองตีหนึ่งตีห้าตีห้า"), "25:16"
-        )
 
     def test_ti_six(self) -> None:
         for padding, expected in ((True, "06:00"), (False, "6:00")):
@@ -306,14 +303,18 @@ class ThaiwordToTimeTestCase(unittest.TestCase):
             thaiword_to_time("ตีสิบห้า")
 
     def test_out_of_range_values(self) -> None:
-        # BUG-LEDGER: thaiword-to-time-range
-        # Hour above 23 and minute above 59 are returned unchecked.
-        self.assertEqual(
-            thaiword_to_time("โมงเย็นเที่ยงคืนสามสองตีหนึ่งตีห้าตีห้า"), "25:16"
-        )
-        self.assertEqual(
-            thaiword_to_time("บ่ายโมงครึ่งตีสองสิบเอ็ด", False), "13:321"
-        )
+        # Hour above 23 or minute above 59; these returned "25:16" and
+        # "13:321" before.
+        for text, padding in (
+            ("โมงเย็นเที่ยงคืนสามสองตีหนึ่งตีห้าตีห้า", True),
+            ("บ่ายโมงครึ่งตีสองสิบเอ็ด", False),
+        ):
+            with self.subTest(text=text, padding=padding):
+                with self.assertRaisesRegex(ValueError, _OUT_OF_RANGE):
+                    thaiword_to_time(text, padding)
+        # The bounds themselves are valid.
+        self.assertEqual(thaiword_to_time("ห้าทุ่มห้าสิบเก้านาที"), "23:59")
+        self.assertEqual(thaiword_to_time("เที่ยงคืน"), "00:00")
 
     def test_unknown_token(self) -> None:
         # Formerly KeyError; "ตีหก" and "ตีสิบห้า" are in test_ti_six.
@@ -352,9 +353,9 @@ class ThaiwordToTimeTestCase(unittest.TestCase):
     def test_unchanged_grid(self) -> None:
         # Seeded random token strings; outcomes recorded before the fix.
         # Excluded: texts with "ตี" (ตีหก is fixed; the rest touches the
-        # unfixed bug thaiword-to-time-ti), results out of range (unfixed
-        # bug thaiword-to-time-range), and the hour error (formerly
-        # KeyError; see test_unknown_token).
+        # unfixed bug thaiword-to-time-ti), out-of-range times (formerly
+        # returned unchecked, now ValueError; see test_out_of_range_values),
+        # and the hour error (formerly KeyError; see test_unknown_token).
         digest = hashlib.sha256()
         count = 0
         for text in _fuzz_inputs():

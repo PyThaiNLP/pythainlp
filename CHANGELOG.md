@@ -27,12 +27,15 @@ and this project adheres to
   `ValueError` instead of returning a string such as "13:321" ([#1618])
 - `tokenize.nercut`: a named entity is no longer lost when the next word
   starts another entity or has a tag outside `taglist` ([#1621])
+- `remove_repeated_ngrams()`: with `n` of 3 or more, the last words are no
+  longer added again ([#1622])
 - `tokenize.thaisumcut`: placeholders such as `<langjak>` no longer leak into
   sentences when protected phrases overlap or are split ([#1623])
 
 [#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
 [#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
 [#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
+[#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
 
 ## [5.4.1] - 2026-12-07

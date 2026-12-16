@@ -145,21 +145,12 @@ Entry format:
 - **`numtoword-ed-duplicate`** `pythainlp/util/numtoword.py`.
   The "เอ็ด" rule is applied in both `_num_to_thaiword_block` and
   `num_to_thaiword`. Results are correct; the code is redundant.
-- **`thaiword-to-time-range`** `pythainlp/util/time.py`: `thaiword_to_time`.
-  Input "บ่ายโมงครึ่งตีสองสิบเอ็ด" with `padding=False` returns "13:321".
-  A minute above 59 or an hour above 23 is not checked. Expected:
-  `ValueError`.
 
 #### Tokenize
 
 - **`sent-tokenize-crfcut-segments`** `pythainlp/tokenize/core.py`:
   `sent_tokenize`. With `crfcut`, a list input ignores `segments`.
   Pinning test: `test_word_list_input_crfcut_ignores_segments`.
-- **`whitespace-trailing-append`** `pythainlp/tokenize/core.py`:
-  `sent_tokenize`. With `whitespace` or `whitespace+newline`, a word list
-  that ends with a separator, such as `["ก", " ", "ข", " "]`, gets an extra
-  empty sentence: `[["ก"], ["ข"], []]`. Expected: `[["ก"], ["ข"]]`.
-  Pinning test: `test_whitespace_engines_word_list_trailing_separator`.
 - **`thaisumcut-stop-insert-offset`** `pythainlp/tokenize/thaisumcut.py`:
   `_split_around_keyword`. When it inserts two "<stop>" marks, the second
   one uses a position from before the first insert, so it lands one token
@@ -175,10 +166,6 @@ Entry format:
   sentences `["ก ", "ขคง"]` for words `["ก", " ", "ขค", "ง"]` give
   `[["ก"], ["ข", "คง"]]`. Expected: whole words, `[["ก"], ["ขค", "ง"]]`.
   Pinning test: `test_word_list_input` in `tests/core/test_tokenize_core.py`.
-- **`nercut-combined-word-dropped`** `pythainlp/tokenize/nercut.py`:
-  `segment`. A pending entity is lost when the next token is another "B-"
-  tag in `taglist` or a tag outside it:
-  `[("a","B-PERSON"),("b","B-PERSON")]` returns `["b"]`. Expected: keep "a".
 
 #### Transliterate
 

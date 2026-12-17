@@ -26,6 +26,8 @@ and this project adheres to
 
 ### Fixed
 
+- `subword_tokenize()`: with `etcc`, some text that ends with "ๆ", such as
+  "Noๆ" or "นๆๆ", no longer raises `IndexError`
 - `sent_tokenize()`: with `whitespace` or `whitespace+newline`, a word list
   that ends with a separator no longer gets an empty last sentence ([#1617])
 - `thaiword_to_time()`: an hour above 23 or a minute above 59 raises

@@ -271,6 +271,30 @@ class LongestGoldenTestCase(unittest.TestCase):
         for char in longest._FRONT_DEP_CHAR:
             self.assertEqual(len(char), 1)
 
+    def test_next_word_lookahead(self):
+        # Cases recorded from PyThaiNLP 5.4.1, before the lookahead used
+        # Trie.prefixes(). An empty word in the dictionary makes every
+        # following text "valid", so the longest word wins.
+        cases = [
+            (["ก", "กข", "ข"], "กขง", ["ก", "ข", "ง"]),
+            (["", "ก", "กข", "ข"], "กขง", ["กข", "ง"]),
+            (["ผม", "ผมกิน", "กินข้าว"], "ผมกินข้าว", ["ผม", "กินข้าว"]),
+            (["ผม", "ผมกิน", "ข้าว"], "ผมกินข้าว", ["ผมกิน", "ข้าว"]),
+            (["ผม", "กิน", "ข้าว"], "ผม  \t", ["ผม", "  \t"]),
+            (["ผม", "กิน"], "ผม \u00a0กิน", ["ผม", " \u00a0", "กิน"]),
+        ]
+        for words, text, expected in cases:
+            with self.subTest(words=words, text=text):
+                tokenizer = longest.LongestMatchTokenizer(Trie(words))
+                self.assertEqual(tokenizer.tokenize(text), expected)
+
+    def test_long_text_is_not_cubic(self):
+        # 5.4.1 re-walked the trie for every prefix of the remaining
+        # text, so this took about a second; it now takes milliseconds.
+        text = "ผมกินข้าว" * 500
+        tokens = longest.segment(text, Trie(_DICT_A))
+        self.assertEqual(tokens, ["ผม", "กิน", "ข้าว"] * 500)
+
 
 class LongestDefaultDictTestCase(unittest.TestCase):
     def test_default_dict_and_cache(self):

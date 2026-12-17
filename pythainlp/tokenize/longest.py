@@ -48,11 +48,19 @@ _KNOWN: bool = True
 _UNKNOWN: bool = False
 
 
-def _include_trailing(text: str, word: str) -> str:
-    """Append a trailing character (such as "ๆ") that follows a word."""
-    len_word = len(word)
-    if len_word < len(text) and text[len_word] in _TRAILING_CHAR:
-        return text[0 : len_word + 1]
+def _include_trailing(text: str, begin_pos: int, word: str) -> str:
+    """
+    Append a trailing character (such as "ๆ") that follows a word.
+
+    :param str text: whole text
+    :param int begin_pos: position of the word in ``text``
+    :param str word: word found at ``begin_pos``
+    :return: the word, with the trailing character if one follows it
+    :rtype: str
+    """
+    end_pos = begin_pos + len(word)
+    if end_pos < len(text) and text[end_pos] in _TRAILING_CHAR:
+        return text[begin_pos : end_pos + 1]
     return word
 
 
@@ -95,8 +103,8 @@ class LongestMatchTokenizer:
         self.__trie: Trie = trie
 
     @staticmethod
-    def __search_nonthai(text: str) -> Optional[str]:
-        match = _RE_NONTHAI.search(text)
+    def __search_nonthai(text: str, pos: int = 0) -> Optional[str]:
+        match = _RE_NONTHAI.match(text, pos)
         if not match:
             return None
         if match.group(0):
@@ -104,38 +112,46 @@ class LongestMatchTokenizer:
         return None
 
     def __is_next_word_valid(self, text: str, begin_pos: int) -> bool:
-        text = text[begin_pos:].strip()
+        """
+        Check if a known word or non-Thai text follows ``begin_pos``.
 
-        if not text:
+        Whitespace after ``begin_pos`` is skipped. The end of the text
+        counts as valid.
+        """
+        len_text = len(text)
+        pos = begin_pos
+        while pos < len_text and text[pos].isspace():
+            pos += 1
+
+        if pos == len_text:
             return True
 
-        match = self.__search_nonthai(text)
-        if match:
+        if self.__search_nonthai(text, pos):
             return True
 
-        return any(text[0:pos] in self.__trie for pos in range(len(text) + 1))
+        # An empty string is a prefix of any text, so it counts too
+        # if it is in the dictionary.
+        return "" in self.__trie or bool(self.__trie.prefixes(text, pos))
 
     def __longest_matching(self, text: str, begin_pos: int) -> str:
-        text = text[begin_pos:]
-
-        match = self.__search_nonthai(text)
+        match = self.__search_nonthai(text, begin_pos)
         if match:
             return match
 
         word = None
         word_valid = None
 
-        for pos in range(len(text) + 1):
-            w = text[0:pos]
-            if w in self.__trie:
-                word = w
-                if self.__is_next_word_valid(text, pos):
-                    word_valid = w
+        # Dictionary words that start at begin_pos, shortest first,
+        # found in one walk down the trie.
+        for w in self.__trie.prefixes(text, begin_pos):
+            word = w
+            if self.__is_next_word_valid(text, begin_pos + len(w)):
+                word_valid = w
 
         if not word:
             return ""
 
-        return _include_trailing(text, word_valid or word)
+        return _include_trailing(text, begin_pos, word_valid or word)
 
     def __segment(self, text: str) -> list[str]:
         begin_pos = 0

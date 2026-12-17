@@ -23,6 +23,8 @@ and this project adheres to
 
 - `contains_profanity()`, `find_profanity()`, and `censor_profanity()` reuse
   the dictionary trie between calls ([#1625])
+- `tokenize.longest`: find dictionary words with one trie walk per position
+  (`Trie.prefixes()`), about 30 times faster on long texts; same output
 
 ### Fixed
 

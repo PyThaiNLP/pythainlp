@@ -107,6 +107,13 @@ class TestProfanity(unittest.TestCase):
         self.assertNotIn("คำใหม่", result)
         self.assertIn("*", result)
 
+    def test_custom_words_do_not_carry_over(self):
+        """Test that custom words of one call do not affect later calls."""
+        self.assertTrue(contains_profanity("คำใหม่", custom_words={"คำใหม่"}))
+        self.assertFalse(contains_profanity("คำใหม่"))
+        self.assertEqual(find_profanity("คำใหม่"), [])
+        self.assertEqual(censor_profanity("คำใหม่"), "คำใหม่")
+
 
 if __name__ == "__main__":
     unittest.main()

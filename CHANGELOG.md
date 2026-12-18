@@ -19,6 +19,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- `contains_profanity()`, `find_profanity()`, and `censor_profanity()` reuse
+  the dictionary trie between calls ([#1625])
+
 ### Fixed
 
 - `sent_tokenize()`: with `whitespace` or `whitespace+newline`, a word list
@@ -37,6 +42,7 @@ and this project adheres to
 [#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
 [#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
+[#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
 
 ## [5.4.1] - 2026-12-07
 

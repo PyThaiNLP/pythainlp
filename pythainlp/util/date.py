@@ -81,8 +81,14 @@ thai_full_month_lists: list[list[str]] = [
     ["พฤศจิกายน", "พฤศจิกา", "พ.ย.", "11"],
     ["ธันวาคม", "ธันวา", "ธ.ค.", "12"],
 ]
+_MONTH_NUMBERS: dict[str, int] = {
+    name: number
+    for number, names in enumerate(thai_full_month_lists, start=1)
+    for name in names
+}
+# Longer names first, so that "1" does not match the start of "12".
 thai_full_month_lists_regex: str = (
-    "(" + "|".join(["|".join(i) for i in thai_full_month_lists]) + ")"
+    "(" + "|".join(sorted(_MONTH_NUMBERS, key=len, reverse=True)) + ")"
 )
 year_all_regex: str = r"(\d\d\d\d|\d\d)"
 dates_list: str = (
@@ -167,24 +173,21 @@ def convert_years(year: str, src: str = "be", target: str = "ad") -> str:
     return str(be_year + _ERA_OFFSETS_FROM_BE[target])
 
 
-def _find_month(text: str) -> int:
-    for i, m in enumerate(thai_full_month_lists):
-        for j in m:
-            if j in text:
-                return i + 1
-    return 0  # Not found in list
-
-
 # Directives of thai_strptime() and their regular expressions.
 # The order matters: each replacement is applied in turn.
 _STRPTIME_REGEX: tuple[tuple[str, str], ...] = (
     ("%d", dates_list),
     ("%B", thai_full_month_lists_regex),
+    ("%m", r"(0[1-9]|1[0-2]|[1-9])"),
     ("%Y", year_all_regex),
+    ("%y", r"(\d\d)"),
     ("%H", r"(\d\d|\d)"),
     ("%M", r"(\d\d|\d)"),
     ("%S", r"(\d\d|\d)"),
     ("%f", r"(\d+)"),
+)
+_RE_DIRECTIVE: re.Pattern[str] = re.compile(
+    "|".join(directive for directive, _ in _STRPTIME_REGEX)
 )
 _TIME_KEYS: tuple[str, ...] = ("H", "M", "S", "f")
 
@@ -196,12 +199,8 @@ def _fmt_to_regex(fmt: str) -> str:
 
 
 def _fmt_keys(fmt: str) -> list[str]:
-    """Names of the directives in ``fmt``, with the separators removed."""
-    return [
-        i.strip().strip("-").strip(":").strip(".")
-        for i in fmt.split("%")
-        if i != ""
-    ]
+    """Return the names of the supported directives in ``fmt``."""
+    return [directive[1:] for directive in _RE_DIRECTIVE.findall(fmt)]
 
 
 def _full_year(y: str, year: str, add_year: Optional[int]) -> str:
@@ -244,7 +243,9 @@ def thai_strptime(
     Supported directives in ``fmt``:
         * *%d* - Day (1 - 31)
         * *%B* - Thai month (03, 3, มี.ค., or มีนาคม)
+        * *%m* - Month number (1 - 12)
         * *%Y* - Year (66, 2566, or 2023)
+        * *%y* - Two-digit year (66)
         * *%H* - Hour (0 - 23)
         * *%M* - Minute (0 - 59)
         * *%S* - Second (0 - 59)
@@ -256,6 +257,8 @@ def thai_strptime(
 
         >>> thai_strptime("15 ก.ค. 2565 09:00:01", "%d %B %Y %H:%M:%S")
         datetime.datetime(2022, 7, 15, 9, 0, 1, tzinfo=zoneinfo.ZoneInfo(key='Asia/Bangkok'))
+        >>> thai_strptime("15/12/65", "%d/%m/%y", tzinfo=None)
+        datetime.datetime(2022, 12, 15, 0, 0)
     """
     fmt = fmt.replace("%-m", "%m")
     fmt = fmt.replace("%-d", "%d")
@@ -266,8 +269,8 @@ def thai_strptime(
 
     data = {i: "".join(list(j)) for i, j in zip(keys, y_matches[0])}
     d = data["d"]
-    m: int = _find_month(data["B"])
-    y = data["Y"]
+    m = int(data["m"]) if "m" in data else _MONTH_NUMBERS[data["B"]]
+    y = data["y"] if "y" in data else data["Y"]
     time_parts: list[Union[int, str]] = [
         data[name] if name in keys else 0 for name in _TIME_KEYS
     ]

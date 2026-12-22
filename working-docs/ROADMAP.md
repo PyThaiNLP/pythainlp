@@ -138,8 +138,11 @@ Entry format:
   The consonant sets are inconsistent between functions.
 - **`thaiword-to-time-ti`** `pythainlp/util/time.py`: `thaiword_to_time`.
   Input with "ตี" has no break after it.
-- **`thai-strptime-m-y`** `pythainlp/util/date.py`: `thai_strptime`.
-  Directives `%m` and `%y` are handled incorrectly.
+- **`thai-strptime-f-fraction`** `pythainlp/util/date.py`: `thai_strptime`.
+  `%f` reads the digits as a number of microseconds, so "09:00:01.5" gives 5
+  microseconds. Expected: a fraction of a second, 500000 microseconds, as in
+  `datetime.datetime.strptime`.
+  Pinning test: `test_bug_fraction_is_read_as_microseconds`.
 - **`count-thai-chars-double`** `pythainlp/util/thai.py`: `count_thai_chars`.
   Some characters are counted twice.
 - **`numtoword-ed-duplicate`** `pythainlp/util/numtoword.py`.

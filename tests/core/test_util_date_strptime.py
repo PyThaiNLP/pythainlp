@@ -9,10 +9,12 @@ Golden data was recorded from the pre-refactor implementation.
 
 import re
 import unittest
+from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from pythainlp.util import thai_strptime
+from pythainlp.util.date import thai_full_month_lists
 
 _BANGKOK = ZoneInfo("Asia/Bangkok")
 _UTC = ZoneInfo("UTC")
@@ -192,26 +194,30 @@ _GOLDEN = [
     ),
     (
         ("15/07/2565", "%d/%m/%Y", "be", None, "d"),
-        ("IndexError", "list index out of range"),
+        (2022, 7, 15, 0, 0, 0, 0, "Asia/Bangkok"),
     ),
     (
         ("15/7/65", "%-d/%-m/%y", "be", None, "d"),
-        ("IndexError", "list index out of range"),
+        (2022, 7, 15, 0, 0, 0, 0, "Asia/Bangkok"),
     ),
     (
         ("15 ก.ค. 65", "%d %B %y", "be", None, "d"),
-        ("IndexError", "list index out of range"),
+        (2022, 7, 15, 0, 0, 0, 0, "Asia/Bangkok"),
     ),
     (
         ("15 ก.ค. 65", "%d %B %-y", "be", None, "d"),
-        ("IndexError", "list index out of range"),
+        (2022, 7, 15, 0, 0, 0, 0, "Asia/Bangkok"),
+    ),
+    (
+        ("15/7/65", "%d/%m/%y", "ad", 1900, "d"),
+        (1965, 7, 15, 0, 0, 0, 0, "Asia/Bangkok"),
     ),
     (("15 ก.ค.", "%d %B", "be", None, "d"), ("KeyError", "'Y'")),
     (("ก.ค. 2565", "%B %Y", "be", None, "d"), ("KeyError", "'d'")),
     (("15 2565", "%d %Y", "be", None, "d"), ("KeyError", "'B'")),
     (
         ("15 ก.ค. 2565 %m 09", "%d %B %Y %m %H", "be", None, "d"),
-        ("KeyError", "'H'"),
+        ("IndexError", "list index out of range"),
     ),
     (
         ("no match", "%d %B %Y %H:%M:%S", "be", None, "d"),
@@ -281,20 +287,62 @@ class ThaiStrptimeTestCase(unittest.TestCase):
             "2022-07-15T09:00:01+07:00",
         )
 
-    # BUG-LEDGER: thai-strptime-m-y
-    def test_bug_m_and_y_directives_unsupported(self) -> None:
-        # Expected: parse "15/07/2565" with "%d/%m/%Y" and "15/7/65" with
-        # "%-d/%-m/%y". Currently %m and %y are left in the pattern, so
-        # nothing matches and IndexError is raised.
-        for text, fmt in (
-            ("15/07/2565", "%d/%m/%Y"),
-            ("15/7/65", "%-d/%-m/%y"),
-            ("15 ก.ค. 65", "%d %B %y"),
-            ("15 ก.ค. 65", "%d %B %-y"),
-        ):
+    def test_every_month(self) -> None:
+        for number, names in enumerate(thai_full_month_lists, start=1):
+            cases = [(name, "%B") for name in names]
+            cases += [(f"{number}", "%m"), (f"{number}", "%-m")]
+            cases += [(f"{number:02}", "%m"), (f"{number:02}", "%b")]
+            for month, directive in cases:
+                for sep in (" ", "/", ""):
+                    if not sep and len(month) == 1:
+                        continue  # ambiguous, like "1112565"
+                    with self.subTest(month=month, fmt=directive, sep=sep):
+                        result = thai_strptime(
+                            f"05{sep}{month}{sep}2565",
+                            f"%d{sep}{directive}{sep}%Y",
+                        )
+                        self.assertEqual(
+                            (result.year, result.month, result.day),
+                            (2022, number, 5),
+                        )
+
+    def test_year_first_without_separators(self) -> None:
+        for text, fmt in (("25651215", "%Y%m%d"), ("651215", "%y%m%d")):
             with self.subTest(fmt=fmt):
+                self.assertEqual(
+                    thai_strptime(text, fmt, tzinfo=None),
+                    datetime(2022, 12, 15),
+                )
+
+    def test_out_of_range_month_and_long_year(self) -> None:
+        for text, fmt in (
+            ("15/13/2565", "%d/%m/%Y"),
+            ("15/00/2565", "%d/%m/%Y"),
+            ("15/ก.ค./2565", "%d/%m/%Y"),
+            ("15/07/5 ", "%d/%m/%y"),
+        ):
+            with self.subTest(text=text):
                 with self.assertRaises(IndexError):
                     thai_strptime(text, fmt)
+
+    def test_text_after_directives(self) -> None:
+        for text, fmt in (
+            ("15 ก.ค. 2565 09:05 น.", "%d %B %Y %H:%M น."),
+            ("15 ก.ค. 2565, 09:05", "%d %B %Y, %H:%M"),
+            ("15 ก.ค. 2565 เวลา 09:05", "%d %B %Y เวลา %H:%M"),
+            ("วันที่ 15/7/65 (09:05)", r"วันที่ %d/%m/%y \(%H:%M\)"),
+        ):
+            with self.subTest(fmt=fmt):
+                self.assertEqual(
+                    thai_strptime(text, fmt, tzinfo=None),
+                    datetime(2022, 7, 15, 9, 5),
+                )
+
+    # BUG-LEDGER: thai-strptime-f-fraction
+    def test_bug_fraction_is_read_as_microseconds(self) -> None:
+        # Expected: 500000 microseconds, as in datetime.strptime().
+        result = thai_strptime("15 ก.ค. 2565 01.5", "%d %B %Y %S.%f")
+        self.assertEqual((result.second, result.microsecond), (1, 5))
 
     def test_invalid_pattern(self) -> None:
         with self.assertRaises(re.error):

@@ -342,7 +342,10 @@ class Trigram:
             late_word = items[1:]
             list_word.append(late_word)
 
-        listdata = _flatten_unique(list_word)
+        if duplicate:
+            listdata = _flatten_chain(list_word)
+        else:
+            listdata = _flatten_unique(list_word)
 
         if output_str:
             return "".join(listdata)
@@ -363,6 +366,22 @@ class Trigram:
             for j in self.ti_keys
             if j[:2] == late_word and j[1:] not in list_word
         ]
+
+
+def _flatten_chain(items: Sequence[object]) -> list[str]:
+    """
+    Flatten a start item and its following bigrams into a list of words.
+
+    Each bigram after the start item overlaps the item before it by one
+    word, so it adds only its last word. Repeated words are kept.
+    """
+    listdata: list[str] = []
+    for i, item in enumerate(items):
+        if isinstance(item, tuple):
+            listdata.extend(item if i == 0 else item[-1:])
+        elif isinstance(item, str):
+            listdata.append(item)
+    return listdata
 
 
 def _flatten_unique(items: Sequence[object]) -> list[str]:

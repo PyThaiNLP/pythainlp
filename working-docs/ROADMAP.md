@@ -212,9 +212,6 @@ Entry format:
   `Trigram.gen_sentence` and `Bigram.gen_sentence`. With equal
   probabilities, `probs.index(random.choice(...))` always picks the first
   candidate. Expected: a random choice among ties.
-- **`ngram-gen-flatten-dedup`** `pythainlp/generate/core.py`:
-  `Trigram.gen_sentence`. Flattening the output drops repeated words, so
-  `duplicate=True` has no effect. Expected: keep repeated words.
 - **`nighit-w1-prefix`** `pythainlp/morpheme/word_formation.py`: `nighit`.
   Only the first character of `w1` is used. `nighit("สงฆํ", "คา")` returns
   "สังคา", the same as `nighit("สํ", "คา")`; the characters between the

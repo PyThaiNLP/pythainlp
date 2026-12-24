@@ -340,10 +340,44 @@ class SentTokenizeDispatchTestCase(unittest.TestCase):
                         sent_tokenize(
                             words, engine=engine, keep_whitespace=False
                         ),
-                        # BUG-LEDGER: sent-tokenize-strip-misaligns-words
-                        [["ก"], ["ข", "คง"]],
+                        [["ก"], ["ขค", "ง"]],
                     )
                 self.assertEqual(rec.calls, [(("ก ขคง",), {})] * 2)
+
+    def test_word_list_input_keeps_words_whole(self) -> None:
+        # An engine may strip or change its sentences, or end one inside
+        # a word. The words must stay as given.
+        words = [" ", "เสียใจ", " ", "แต่", "เรา", " ", "ไม่ ", "ไป "]
+        two = [[" ", "เสียใจ", " "], ["แต่", "เรา", " ", "ไม่ ", "ไป "]]
+        two_stripped = [["เสียใจ"], ["แต่", "เรา", " ", "ไม่ ", "ไป"]]
+        cases = (
+            ("stripped", ["เสียใจ", "แต่เรา ไม่ ไป"], two, two_stripped),
+            ("changed", ["เสยีใจ", "เรา ไม่ ไป"], two, two_stripped),
+            ("empty", ["เสียใจ", "", "แต่เรา ไม่ ไป"], two, two_stripped),
+            (
+                "end inside a word",
+                ["เสียใจ แ", "ต่เรา ไม่ ไป"],
+                [[" ", "เสียใจ", " ", "แต่"], ["เรา", " ", "ไม่ ", "ไป "]],
+                [["เสียใจ", " ", "แต่"], ["เรา", " ", "ไม่ ", "ไป"]],
+            ),
+        )
+        for name, segments, kept, stripped in cases:
+            for keep_whitespace, expected in ((True, kept), (False, stripped)):
+                with self.subTest(case=name, keep_whitespace=keep_whitespace):
+                    with fake_thaisum(segments):
+                        self.assertEqual(
+                            sent_tokenize(
+                                words,
+                                engine="thaisum",
+                                keep_whitespace=keep_whitespace,
+                            ),
+                            expected,
+                        )
+        with fake_thaisum([]):
+            self.assertEqual(
+                sent_tokenize([" "], engine="thaisum", keep_whitespace=False),
+                [],
+            )
 
     def test_word_list_input_crfcut_ignores_segments(self) -> None:
         # BUG-LEDGER: sent-tokenize-crfcut-segments

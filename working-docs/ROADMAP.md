@@ -159,13 +159,6 @@ Entry format:
   also land inside a protected phrase and split it:
   `"จึง เขาและ จึงทำให้"` gives `["จึง เขาและ จึง", "ทำให้"]`.
   Pinning test: `test_bug_second_stop_lands_early`.
-- **`sent-tokenize-strip-misaligns-words`** `pythainlp/tokenize/core.py`:
-  `sent_tokenize`. A word list with `keep_whitespace=False` and an engine
-  other than `crfcut`, `whitespace`, or `whitespace+newline` maps word
-  offsets onto the stripped sentences, so words split, merge, or vanish:
-  sentences `["ก ", "ขคง"]` for words `["ก", " ", "ขค", "ง"]` give
-  `[["ก"], ["ข", "คง"]]`. Expected: whole words, `[["ก"], ["ขค", "ง"]]`.
-  Pinning test: `test_word_list_input` in `tests/core/test_tokenize_core.py`.
 
 #### Transliterate
 

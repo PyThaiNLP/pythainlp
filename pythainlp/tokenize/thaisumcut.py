@@ -347,7 +347,8 @@ def _split_around_keyword(
     )
     for position in replace_positions:
         tokens[position] = "<stop>"
-    for position in insert_positions:
+    # Insert from the end, so an insert does not shift the later positions.
+    for position in sorted(insert_positions, reverse=True):
         tokens.insert(position, "<stop>")
     return list_to_string(tokens)
 

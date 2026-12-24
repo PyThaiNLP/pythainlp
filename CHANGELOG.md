@@ -32,14 +32,14 @@ and this project adheres to
 - `tokenize.thaisumcut`: placeholders such as `<langjak>` no longer leak into
   sentences when protected phrases overlap or are split ([#1623])
 - `tokenize.thaisumcut`: a split keyword that appears more than once no
-  longer cuts the last word off into its own sentence ([#1630])
+  longer cuts the last word off into its own sentence ([#1631])
 
 [#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
 [#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
 [#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
 [#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
-[#1630]: https://github.com/PyThaiNLP/pythainlp/pull/1630
+[#1631]: https://github.com/PyThaiNLP/pythainlp/pull/1631
 
 ## [5.4.1] - 2026-12-07
 

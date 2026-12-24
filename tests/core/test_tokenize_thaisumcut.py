@@ -291,11 +291,23 @@ class SplitIntoSentencesTestCase(unittest.TestCase):
                     "".join(text.split()),
                 )
 
-    # BUG-LEDGER: thaisumcut-stop-insert-offset
-    def test_bug_second_stop_lands_early(self) -> None:
-        # The second "<stop>" for a keyword lands one token early.
-        # Expected: ["จึง เขาและ จึงไป"].
-        self.assertEqual(
-            self.segmentor.split_into_sentences("จึง เขาและ จึงไป"),
-            ["จึง เขาและ จึง", "ไป"],
-        )
+    def test_split_around_keyword_keeps_every_stop_in_place(self) -> None:
+        # A keyword that gets more than one "<stop>" must not split off
+        # its last word, or split a protected phrase such as "ทำให้".
+        for text, expected in (
+            ("จึง เขาและ จึงไป", ["จึง เขาและ จึงไป"]),
+            ("จึง เขาและ จึงทำให้", ["จึง เขาและ จึงทำให้"]),
+            ("จึงไปกิน บ้าน จึงไป", ["จึงไปกิน บ้าน จึงไป"]),
+            (
+                "จึงไปกิน บ้าน จึงไปกิน บ้าน จึงไป",
+                ["จึงไปกิน บ้าน", "จึงไปกิน บ้าน จึงไป"],
+            ),
+            (
+                "หรือเขาไปกินข้าว บ้าน หรือไปดี",
+                ["หรือเขาไปกินข้าว บ้าน หรือไปดี"],
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    self.segmentor.split_into_sentences(text), expected
+                )

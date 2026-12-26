@@ -31,12 +31,15 @@ and this project adheres to
   longer added again ([#1622])
 - `tokenize.thaisumcut`: placeholders such as `<langjak>` no longer leak into
   sentences when protected phrases overlap or are split ([#1623])
+- `tokenize.longest`: Latin letters and digits keep their case instead of
+  being lowercased ([#NNNN])
 
 [#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
 [#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
 [#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
 [#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
+[#NNNN]: https://github.com/PyThaiNLP/pythainlp/pull/NNNN
 
 ## [5.4.1] - 2026-12-07
 

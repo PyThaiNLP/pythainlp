@@ -452,11 +452,63 @@ def _sent_tokenize_words(
     if engine == "crfcut":
         # BUG-LEDGER: sent-tokenize-crfcut-segments
         # The crfcut result is not used; all words go in one sentence.
-        segments = [original_text]
-    elif not keep_whitespace:
-        segments = strip_whitespace(segments)
+        return [list(words)]
 
-    return map_indices_to_words(indices_words(words), segments)
+    sentences = _group_words(words, segments)
+    if not keep_whitespace:
+        sentences = [_strip_sentence(sentence) for sentence in sentences]
+    return [sentence for sentence in sentences if sentence]
+
+
+def _group_words(words: list[str], segments: list[str]) -> list[list[str]]:
+    """
+    Group whole words into the sentences found by an engine.
+
+    Only non-whitespace characters are counted, as an engine may strip its
+    sentences. A word belongs to the sentence in which it starts.
+    Whitespace between two sentences belongs to the first one.
+
+    :param list[str] words: list of words
+    :param list[str] segments: sentences returned by the engine
+    :return: list of sentences, each a list of words
+    :rtype: list[list[str]]
+    """
+    sentences: list[list[str]] = []
+    start = 0  # first word of the sentence
+    position = 0  # non-whitespace characters in the words so far
+    sentence_end = 0
+    for segment in segments[:-1]:
+        sentence_end += len("".join(segment.split()))
+        i = start
+        while i < len(words) and (
+            position < sentence_end or not words[i].strip()
+        ):
+            position += len("".join(words[i].split()))
+            i += 1
+        sentences.append(words[start:i])
+        start = i
+    sentences.append(words[start:])
+    return sentences
+
+
+def _strip_sentence(words: list[str]) -> list[str]:
+    """
+    Strip spaces from both ends of a sentence, as for text input.
+
+    :param list[str] words: words of a sentence
+    :return: words without the spaces at both ends
+    :rtype: list[str]
+    """
+    start, end = 0, len(words)
+    while start < end and not words[start].strip(" "):
+        start += 1
+    while start < end and not words[end - 1].strip(" "):
+        end -= 1
+    words = words[start:end]
+    if words:
+        words[0] = words[0].lstrip(" ")
+        words[-1] = words[-1].rstrip(" ")
+    return words
 
 
 def _is_space_separator(word: str) -> bool:

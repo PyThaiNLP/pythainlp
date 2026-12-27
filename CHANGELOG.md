@@ -31,6 +31,7 @@ and this project adheres to
   longer added again ([#1622])
 - `tokenize.thaisumcut`: placeholders such as `<langjak>` no longer leak into
   sentences when protected phrases overlap or are split ([#1623])
+- `count_thai_chars()`: "ฤ" and "ฦ" are no longer counted as "non_thai"
 
 [#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
 [#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618

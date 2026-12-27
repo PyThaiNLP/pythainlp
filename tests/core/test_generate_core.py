@@ -68,30 +68,70 @@ GOLDEN: list[list[Any]] = [
     [("a", "b"), 0, 0.001, True, False, 54, ["ok", "ab"]],
     [("q", "r"), 1, 0.001, True, False, 43, ["exc", "KeyError", "('q', 'r')"]],
     ["a", 0, 0.001, True, False, 69, ["ok", "a"]],
-    [("c", "a"), 3, 0.001, True, True, 17, ["ok", "cabd"]],
+    [("c", "a"), 3, 0.001, True, True, 17, ["ok", "cabda"]],
     [None, 6, 0.5, False, False, 48, ["ok", ["d", "a", "b", "c"]]],
     ["", 3, 0.001, False, False, 33, ["ok", ["b", "d", "a", "c"]]],
     [(), 6, 0.5, False, False, 7, ["ok", ["d", "a", "b", "c"]]],
-    [None, 6, 0.001, True, True, 84, ["ok", "acbd"]],
-    [("a", "b"), 6, 0.001, True, True, 91, ["ok", "abcd"]],
+    [None, 6, 0.001, True, True, 84, ["ok", "acabcabd"]],
+    [("a", "b"), 6, 0.001, True, True, 91, ["ok", "abcabdab"]],
     [("c", "c"), 6, 0.001, False, False, 48, ["ok", ["c", "a", "b", "d"]]],
-    [(), 6, 0.001, True, True, 53, ["ok", "cabd"]],
-    ["", 6, 0.001, False, True, 60, ["ok", ["a", "c", "b", "d"]]],
-    ["", 3, 0.001, True, True, 97, ["ok", "cabd"]],
+    [(), 6, 0.001, True, True, 53, ["ok", "cabdabca"]],
+    [
+        "",
+        6,
+        0.001,
+        False,
+        True,
+        60,
+        ["ok", ["a", "c", "a", "b", "d", "a", "b", "d"]],
+    ],
+    ["", 3, 0.001, True, True, 97, ["ok", "cabda"]],
     [("b", "c"), 6, 0.001, True, False, 77, ["ok", "bcad"]],
     [("c", "a"), 3, 0.001, True, False, 79, ["ok", "cabd"]],
-    [(), 3, 0.5, True, True, 76, ["ok", "dabc"]],
+    [(), 3, 0.5, True, True, 76, ["ok", "dabca"]],
     [("b", "c"), 6, 0.001, False, False, 78, ["ok", ["b", "c", "a", "d"]]],
-    [("c", "a"), 6, 0.001, True, True, 45, ["ok", "cabd"]],
-    [None, 6, 0.001, False, True, 48, ["ok", ["d", "a", "b", "c"]]],
-    [("c", "a"), 6, 0.001, False, True, 86, ["ok", ["c", "a", "b", "d"]]],
-    [(), 6, 0.001, False, True, 10, ["ok", ["a", "b", "d", "c"]]],
+    [("c", "a"), 6, 0.001, True, True, 45, ["ok", "cabdabca"]],
+    [
+        None,
+        6,
+        0.001,
+        False,
+        True,
+        48,
+        ["ok", ["d", "a", "b", "d", "a", "b", "c", "a"]],
+    ],
+    [
+        ("c", "a"),
+        6,
+        0.001,
+        False,
+        True,
+        86,
+        ["ok", ["c", "a", "b", "d", "a", "b", "d", "a"]],
+    ],
+    [
+        (),
+        6,
+        0.001,
+        False,
+        True,
+        10,
+        ["ok", ["a", "b", "d", "a", "b", "c", "a", "b"]],
+    ],
     ["", 3, 0.001, True, False, 60, ["ok", "acbd"]],
-    ["", 6, 0.5, True, True, 76, ["ok", "dabc"]],
-    [None, 3, 0.001, False, True, 5, ["ok", ["a", "c", "b", "d"]]],
-    ["", 6, 0.001, True, True, 34, ["ok", "dabc"]],
+    ["", 6, 0.5, True, True, 76, ["ok", "dabcabca"]],
+    [None, 3, 0.001, False, True, 5, ["ok", ["a", "c", "a", "b", "d"]]],
+    ["", 6, 0.001, True, True, 34, ["ok", "dabcabda"]],
     ["", 6, 0.001, True, False, 60, ["ok", "acbd"]],
-    [("b", "c"), 6, 0.001, False, True, 19, ["ok", ["b", "c", "a", "d"]]],
+    [
+        ("b", "c"),
+        6,
+        0.001,
+        False,
+        True,
+        19,
+        ["ok", ["b", "c", "a", "b", "c", "a", "b", "d"]],
+    ],
     [None, 3, 0.001, False, False, 33, ["ok", ["b", "d", "a", "c"]]],
     [(), 3, 0.001, False, False, 67, ["ok", ["b", "c", "a", "d"]]],
     [("b", "c"), 3, 0.001, False, False, 54, ["ok", ["b", "c", "a", "d"]]],
@@ -171,16 +211,35 @@ class TrigramGenSentenceTestCase(unittest.TestCase):
                     ["a", "c", "b"],
                 )
 
-    # BUG-LEDGER: ngram-gen-flatten-dedup
-    def test_bug_repeated_words_are_dropped_from_output(self) -> None:
-        """``duplicate=True`` has no effect on output; expected: keep words."""
+    def test_duplicate_keeps_repeated_words(self) -> None:
         for seed in range(5):
             with self.subTest(seed=seed):
                 random.seed(seed)
                 words = self.model.gen_sentence(
                     ("c", "c"), 4, 0.0001, False, True
                 )
-                self.assertEqual(words, ["c"])
+                self.assertEqual(words, ["c"] * 6)
+                random.seed(seed)
+                self.assertEqual(
+                    self.model.gen_sentence(("c", "c"), 4, 0.0001, True, True),
+                    "cccccc",
+                )
+
+    def test_duplicate_output_is_a_trigram_chain(self) -> None:
+        for seed in range(50):
+            with self.subTest(seed=seed):
+                random.seed(seed)
+                words = self.model.gen_sentence("", 6, 0.0001, False, True)
+                self.assertGreaterEqual(len(words), 2)
+                for trigram in zip(words, words[1:], words[2:]):
+                    self.assertIn(trigram, TRIGRAMS)
+
+    def test_no_duplicate_output_has_unique_words(self) -> None:
+        for seed in range(50):
+            with self.subTest(seed=seed):
+                random.seed(seed)
+                words = self.model.gen_sentence("", 6, 0.0001, False, False)
+                self.assertEqual(len(words), len(set(words)))
 
     def test_start_item_of_other_type_is_skipped(self) -> None:
         self.assertEqual(
@@ -191,6 +250,10 @@ class TrigramGenSentenceTestCase(unittest.TestCase):
             self.model.gen_sentence((1, 2), 0, 0.0001, False),  # type: ignore[arg-type]
             [1, 2],
         )
+        self.assertEqual(
+            self.model.gen_sentence(["a", "b"], 1, 0.0001, False, True),  # type: ignore[arg-type]
+            [],
+        )
 
     def test_unknown_bigram_raises_key_error(self) -> None:
         with self.assertRaises(KeyError):
@@ -198,6 +261,9 @@ class TrigramGenSentenceTestCase(unittest.TestCase):
 
     def test_string_start_sequence_matches_no_trigram(self) -> None:
         self.assertEqual(self.model.gen_sentence("a", 3, 0.0001, False), ["a"])
+        self.assertEqual(
+            self.model.gen_sentence("a", 3, 0.0001, False, True), ["a"]
+        )
 
 
 class BigramGenSentenceTestCase(unittest.TestCase):

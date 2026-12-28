@@ -75,26 +75,15 @@ def bahttext(number: float) -> str:
             f"number must be a numeric type, not {type(number).__name__!r}"
         )
 
-    ret = ""
+    num_int_str, num_dec_str = f"{abs(number):.2f}".split(".")
+    num_int = int(num_int_str)
+    num_dec = int(num_dec_str)
 
-    if number == 0:
-        ret = "ศูนย์บาทถ้วน"
-    else:
-        num_int_str, num_dec_str = f"{number:.2f}".split(".")
-        num_int = int(num_int_str)
-        num_dec = int(num_dec_str)
-
-        baht = num_to_thaiword(num_int)
-        if baht:
-            ret = f"{ret}{baht}บาท"
-
-        satang = num_to_thaiword(num_dec)
-        if satang and satang != "ศูนย์":
-            ret = f"{ret}{satang}สตางค์"
-        else:
-            ret = f"{ret}ถ้วน"
-
-    return ret
+    # The sign belongs to the rounded amount, even when only satang remain.
+    sign = "ลบ" if number < 0 and (num_int or num_dec) else ""
+    baht = num_to_thaiword(num_int)
+    satang = f"{num_to_thaiword(num_dec)}สตางค์" if num_dec else "ถ้วน"
+    return f"{sign}{baht}บาท{satang}"
 
 
 def _num_to_thaiword_block(num: int) -> str:

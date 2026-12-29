@@ -9,6 +9,8 @@ import os
 import unittest
 from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 from unittest.mock import patch
 
@@ -665,6 +667,15 @@ class UtilTestCase(unittest.TestCase):
             dict_trie(None)  # type: ignore[arg-type]
         with self.assertRaises(TypeError):
             dict_trie(42)  # type: ignore[arg-type]
+
+    def test_dict_trie_utf8_signature(self) -> None:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "words.txt"
+            for encoding in ("utf-8", "utf-8-sig"):
+                with self.subTest(encoding=encoding):
+                    path.write_text("รถไฟ\nรถ\nไฟ\nฟ้า\n", encoding=encoding)
+                    trie = dict_trie(str(path))
+                    self.assertEqual(trie.prefixes("รถไฟฟ้า"), ["รถ", "รถไฟ"])
 
     # ### pythainlp.util.normalize
 

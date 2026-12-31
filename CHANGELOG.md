@@ -33,6 +33,8 @@ and this project adheres to
   sentences when protected phrases overlap or are split ([#1623])
 - `bleu_score()`: break reference length ties in favor of the shorter reference
   ([#1624])
+- `tokenize.longest`: Latin letters and digits keep their case instead of
+  being lowercased ([#1633])
 
 [#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
 [#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
@@ -40,6 +42,7 @@ and this project adheres to
 [#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
 [#1624]: https://github.com/PyThaiNLP/pythainlp/pull/1624
+[#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
 
 ## [5.4.1] - 2026-12-07
 

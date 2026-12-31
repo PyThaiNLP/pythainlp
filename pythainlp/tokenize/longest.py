@@ -100,7 +100,7 @@ class LongestMatchTokenizer:
         if not match:
             return None
         if match.group(0):
-            return match.group(0).lower()
+            return match.group(0)
         return None
 
     def __is_next_word_valid(self, text: str, begin_pos: int) -> bool:

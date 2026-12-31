@@ -38,6 +38,8 @@ and this project adheres to
   sentences when protected phrases overlap or are split ([#1623])
 - `bleu_score()`: break reference length ties in favor of the shorter reference
   ([#1624])
+- `thai_strptime()`: `%m` and `%y` work, months 10 to 12 are no longer read as
+  January, and text after a directive no longer drops its value ([#1628])
 - `tokenize.longest`: Latin letters and digits keep their case instead of
   being lowercased ([#1633])
 
@@ -48,6 +50,7 @@ and this project adheres to
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
 [#1624]: https://github.com/PyThaiNLP/pythainlp/pull/1624
 [#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
+[#1628]: https://github.com/PyThaiNLP/pythainlp/pull/1628
 [#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
 
 ## [5.4.1] - 2026-12-07

@@ -15,7 +15,11 @@ from typing import Any
 from unittest import mock
 
 from pythainlp.tag import pos_tag_transformers
-from pythainlp.util import contains_profanity
+from pythainlp.util import (
+    censor_profanity,
+    contains_profanity,
+    find_profanity,
+)
 from pythainlp.util.pronounce import spelling
 
 _SPELLING = [
@@ -32,17 +36,17 @@ class BranchesOfflineTestCase(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertEqual(spelling(word), expected)
 
-    def test_contains_profanity(self) -> None:
-        cases: list[tuple[list[str], dict[str, Any], bool]] = [
-            (["สวัสดี", "คำหยาบ"], {}, True),
-            (["สวัสดี"], {}, False),
-            (["คำใหม่"], {"custom_words": {"คำใหม่"}}, True),
+    def test_profanity(self) -> None:
+        cases: list[tuple[list[str], dict[str, Any], list[str], str]] = [
+            (["สวัสดี", "คำหยาบ"], {}, ["คำหยาบ"], "สวัสดี******"),
+            (["สวัสดี"], {}, [], "สวัสดี"),
+            (["คำใหม่"], {"custom_words": {"คำใหม่"}}, ["คำใหม่"], "******"),
         ]
         patches = {
             "thai_profanity_words": frozenset({"คำหยาบ"}),
             "thai_words": frozenset({"สวัสดี"}),
         }
-        for tokens, kwargs, expected in cases:
+        for tokens, kwargs, found, censored in cases:
             with self.subTest(tokens=tokens), ExitStack() as stack:
                 patches["word_tokenize"] = tokens  # type: ignore[assignment]
                 for name, value in patches.items():
@@ -52,8 +56,12 @@ class BranchesOfflineTestCase(unittest.TestCase):
                             return_value=value,
                         )
                     )
-                self.assertIs(contains_profanity("x", **kwargs), expected)
+                self.assertIs(contains_profanity("x", **kwargs), bool(found))
+                self.assertEqual(find_profanity("x", **kwargs), found)
+                self.assertEqual(censor_profanity("x", **kwargs), censored)
         self.assertIs(contains_profanity(""), False)
+        self.assertEqual(find_profanity(""), [])
+        self.assertEqual(censor_profanity(""), "")
 
     def test_pos_tag_transformers(self) -> None:
         loader = mock.Mock()

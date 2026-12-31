@@ -19,6 +19,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- `contains_profanity()`, `find_profanity()`, and `censor_profanity()` reuse
+  the dictionary trie between calls ([#1625])
+
 ### Fixed
 
 - `sent_tokenize()`: with `whitespace` or `whitespace+newline`, a word list
@@ -31,15 +36,25 @@ and this project adheres to
   longer added again ([#1622])
 - `tokenize.thaisumcut`: placeholders such as `<langjak>` no longer leak into
   sentences when protected phrases overlap or are split ([#1623])
+- `bleu_score()`: break reference length ties in favor of the shorter reference
+  ([#1624])
+- `thai_strptime()`: `%m` and `%y` work, months 10 to 12 are no longer read as
+  January, and text after a directive no longer drops its value ([#1628])
 - `sent_tokenize()`: words in a word list are no longer split, merged, or lost
   with engines that strip or change sentences, such as `thaisum` ([#1632])
+- `tokenize.longest`: Latin letters and digits keep their case instead of
+  being lowercased ([#1633])
 
 [#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
 [#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
 [#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
 [#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
+[#1624]: https://github.com/PyThaiNLP/pythainlp/pull/1624
+[#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
+[#1628]: https://github.com/PyThaiNLP/pythainlp/pull/1628
 [#1632]: https://github.com/PyThaiNLP/pythainlp/pull/1632
+[#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
 
 ## [5.4.1] - 2026-12-07
 

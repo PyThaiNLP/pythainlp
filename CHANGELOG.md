@@ -22,7 +22,7 @@ and this project adheres to
 ### Changed
 
 - `word_error_rate()` and `character_error_rate()` now compute edit distance
-  with a single row sized to the shorter input
+  with a single row sized to the shorter input ([#1637])
 
 ### Fixed
 
@@ -42,6 +42,7 @@ and this project adheres to
 [#1621]: https://github.com/PyThaiNLP/pythainlp/pull/1621
 [#1622]: https://github.com/PyThaiNLP/pythainlp/pull/1622
 [#1623]: https://github.com/PyThaiNLP/pythainlp/pull/1623
+[#1637]: https://github.com/PyThaiNLP/pythainlp/pull/1637
 
 ## [5.4.1] - 2026-12-07
 

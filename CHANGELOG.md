@@ -19,6 +19,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- `word_error_rate()` and `character_error_rate()` now compute edit distance
+  with a single row sized to the shorter input
+
 ### Fixed
 
 - `sent_tokenize()`: with `whitespace` or `whitespace+newline`, a word list

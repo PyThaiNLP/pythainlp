@@ -458,6 +458,24 @@ class TokenizeTestCase(unittest.TestCase):
             ["ทดสอบ", "    ", "ทดสอบ"],
         )
 
+    def test_longest_keeps_case_of_non_thai_words(self):
+        """Latin letters and digits come back as typed, not lowercased."""
+        cases = {
+            "ฉัน Love Python": ["ฉัน", " ", "Love", " ", "Python"],
+            "ABC def": ["ABC", " ", "def"],
+            "BKK2024": ["BKK2024"],
+            "ทดสอบ ABCdef": ["ทดสอบ", " ", "ABCdef"],
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(longest.segment(text), expected)
+                self.assertEqual(
+                    word_tokenize(
+                        text, engine="longest", keep_whitespace=True
+                    ),
+                    expected,
+                )
+
     def test_longest_custom_dict(self):
         """Test switching the custom dict on longest segment function."""
         self.assertEqual(

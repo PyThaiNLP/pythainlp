@@ -334,6 +334,8 @@ def _build_char_type_table() -> dict[str, str]:
 
 _CHAR_TYPE_TABLE: dict[str, str] = _build_char_type_table()
 _VOWEL_SET: frozenset[str] = frozenset(thai_vowels)
+# Vowels in no sub-category: "ฤ" and "ฦ".
+_VOWEL_ONLY: frozenset[str] = _VOWEL_SET.difference(_CHAR_TYPE_TABLE)
 # Below this length, a direct loop is faster than counting with Counter.
 _COUNTER_MIN_LEN: int = 64
 
@@ -353,7 +355,9 @@ def _count_iterable(
     for c in text:
         if c in thai_vowels:
             counts["vowels"] += 1
-        counts[_char_type(c)] += 1
+        kind = _char_type(c)
+        if kind != "non_thai" or c not in thai_vowels:
+            counts[kind] += 1
     return counts
 
 
@@ -385,14 +389,18 @@ def count_thai_chars(text: str) -> dict[str, int]:
     if len(text) < _COUNTER_MIN_LEN:
         type_of = _CHAR_TYPE_TABLE.get
         for char in text:
-            counts[type_of(char, "non_thai")] += 1
+            kind = type_of(char, "non_thai")
+            if char not in _VOWEL_ONLY:
+                counts[kind] += 1
             if char in _VOWEL_SET:
                 counts["vowels"] += 1
         return counts
     for char, num in Counter(text).items():
         if char in _VOWEL_SET:
             counts["vowels"] += num
-        counts[_CHAR_TYPE_TABLE.get(char, "non_thai")] += num
+        kind = _CHAR_TYPE_TABLE.get(char, "non_thai")
+        if char not in _VOWEL_ONLY:
+            counts[kind] += num
     return counts
 
 

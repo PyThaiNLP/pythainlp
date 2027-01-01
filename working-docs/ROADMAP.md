@@ -143,8 +143,6 @@ Entry format:
   microseconds. Expected: a fraction of a second, 500000 microseconds, as in
   `datetime.datetime.strptime`.
   Pinning test: `test_bug_fraction_is_read_as_microseconds`.
-- **`count-thai-chars-double`** `pythainlp/util/thai.py`: `count_thai_chars`.
-  Some characters are counted twice.
 - **`numtoword-ed-duplicate`** `pythainlp/util/numtoword.py`.
   The "เอ็ด" rule is applied in both `_num_to_thaiword_block` and
   `num_to_thaiword`. Results are correct; the code is redundant.

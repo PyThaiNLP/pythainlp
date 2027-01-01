@@ -132,6 +132,8 @@ class UtilTestCase(unittest.TestCase):
         # Edge cases: negative number
         self.assertEqual(bahttext(-100), "ลบหนึ่งร้อยบาทถ้วน")
         self.assertEqual(bahttext(-50.50), "ลบห้าสิบบาทห้าสิบสตางค์")
+        self.assertEqual(bahttext(-0.50), "ลบศูนย์บาทห้าสิบสตางค์")
+        self.assertEqual(bahttext(-0.004), "ศูนย์บาทถ้วน")
         # Edge cases: very large number
         self.assertIsNotNone(bahttext(999999999999))
         # Edge cases: float precision

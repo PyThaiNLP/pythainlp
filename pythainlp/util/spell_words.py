@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2016-2026 PyThaiNLP Project
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
+"""Functions for spelling Thai words."""
+
 from __future__ import annotations
 
 import re
 from functools import lru_cache
-from typing import Optional
 
 from pythainlp import (
     thai_above_vowels,
@@ -22,7 +23,9 @@ _r1: list[str] = ["เ-ย", "เ-ะ", "แ-ะ", "โ-ะ", "เ-าะ", "เ
 _r2: list[str] = ["–ั:วะ", "เ–ี:ยะ", "เ–ือะ", "–ั:ว", "เ–ี:ย", "เ–ื:อ", "–ื:อ"]
 tonemarks: dict[str, str] = {
     i: "ไม้" + j
-    for i, j in zip(list(thai_tonemarks), ["เอก", "โท", "ตรี", "จัตวา"])
+    for i, j in zip(
+        list(thai_tonemarks), ["เอก", "โท", "ตรี", "จัตวา"], strict=False
+    )
 }
 
 rule1: list[str] = [
@@ -58,7 +61,7 @@ for i in thai_below_vowels:
 
 @lru_cache
 def _cut() -> Tokenizer:
-    """Lazy load vowel tokenizer with cache"""
+    """Load the vowel tokenizer lazily, with cache."""
     return Tokenizer(
         list(dict_vowel.keys()) + list(thai_consonants), engine="mm"
     )
@@ -91,9 +94,10 @@ def _clean(w: str) -> str:
 
 
 def spell_syllable(text: str) -> list[str]:
-    """Spell out syllables in Thai word distribution form.
+    """
+    Spell out a syllable in Thai word distribution form.
 
-    :param str text: Thai syllables only
+    :param str text: Thai syllable
     :return: list of spelled-out syllable components
     :rtype: list[str]
 
@@ -112,11 +116,13 @@ def spell_syllable(text: str) -> list[str]:
     return c_only + v_only + t_only + [text]
 
 
-def spell_word(text: Optional[str]) -> list[str]:
-    """Spell out words in Thai word distribution form.
+def spell_word(text: str | None) -> list[str]:
+    """
+    Spell out a word in Thai word distribution form.
 
-    :param Optional[str] text: Thai words only, or None
-    :return: List of spelled out words, empty list if text is None or empty
+    :param str | None text: Thai word, or None
+    :return: list of spelled-out word components,
+        empty list if text is None or empty
     :rtype: list[str]
 
     :Example:

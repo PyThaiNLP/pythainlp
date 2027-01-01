@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2016-2026 PyThaiNLP Project
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
-"""Thai Grapheme-to-Phoneme (Thai G2P) v4
+"""
+Thai Grapheme-to-Phoneme (Thai G2P) v4.
 
 Hugging Face: https://huggingface.co/pythainlp/thaig2p-v4
 """
@@ -10,7 +11,7 @@ from __future__ import annotations
 
 import json
 import os
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from pythainlp.corpus import get_hf_hub
 from pythainlp.tools import safe_path_join
@@ -29,7 +30,8 @@ _UNK_TOKEN: int = 3
 
 
 class ThaiG2P:
-    """Thai Grapheme-to-Phoneme using ONNX model (v4).
+    """
+    Thai Grapheme-to-Phoneme using ONNX model (v4).
 
     This version uses the pythainlp/thaig2p-v4 model based on ONNX
     for converting Thai text to International Phonetic Alphabet (IPA) representation.
@@ -46,14 +48,15 @@ class ThaiG2P:
 
     def __init__(
         self,
-        providers: Optional[list[str]] = None,
-        model_path: Optional[str] = None,
+        providers: list[str] | None = None,
+        model_path: str | None = None,
     ) -> None:
-        """Initialize Thai G2P v4 model.
+        """
+        Initialize Thai G2P v4 model.
 
-        :param Optional[list[str]] providers: ONNX runtime execution providers
+        :param list[str] | None providers: ONNX runtime execution providers
             (default is ``['CPUExecutionProvider']``).
-        :param Optional[str] model_path: Hugging Face model repository or local directory path
+        :param str | None model_path: Hugging Face model repository or local directory path
             (default is ``'pythainlp/thaig2p-v4'``).
         """
         try:
@@ -80,7 +83,7 @@ class ThaiG2P:
             encoder_file = get_hf_hub(repo_id, "encoder_thaig2p.onnx")
             decoder_file = get_hf_hub(repo_id, "decoder_thaig2p.onnx")
 
-        with open(vocab_file, "r", encoding="utf-8") as f:
+        with open(vocab_file, encoding="utf-8") as f:
             vocab_data = json.load(f)
 
         self._input_char2idx = vocab_data["input_char2idx"]
@@ -95,8 +98,9 @@ class ThaiG2P:
             decoder_file, providers=providers
         )
 
-    def _encode_input(self, text: str) -> "NDArray[np.int64]":
-        """Encode input text into padded token index sequence.
+    def _encode_input(self, text: str) -> NDArray[np.int64]:
+        """
+        Encode input text into padded token index sequence.
 
         :param str text: Thai text.
         :return: 2D array of token indices with shape (1, _max_len).
@@ -117,7 +121,8 @@ class ThaiG2P:
         return np.array([src_indices], dtype=np.int64)
 
     def g2p(self, text: str) -> str:
-        """Transliterate Thai text to IPA using G2P v4 model.
+        """
+        Transliterate Thai text to IPA using G2P v4 model.
 
         :param str text: Thai text to be transliterated.
         :return: IPA transcription.
@@ -140,7 +145,9 @@ class ThaiG2P:
             trg_padded = trg_indices + [_PAD_TOKEN] * (
                 self._max_len - len(trg_indices)
             )
-            trg_tensor = np.array([trg_padded[: self._max_len]], dtype=np.int64)
+            trg_tensor = np.array(
+                [trg_padded[: self._max_len]], dtype=np.int64
+            )
             dec_outputs = self._decoder_session.run(
                 output_names=["output", "cross_attention"],
                 input_feed={
@@ -160,26 +167,26 @@ class ThaiG2P:
                 break
 
         result_chars = [
-            self._target_idx2char.get(idx, "<UNK>")
-            for idx in trg_indices[1:]
+            self._target_idx2char.get(idx, "<UNK>") for idx in trg_indices[1:]
         ]
         return "".join(result_chars)
 
 
-_THAI_G2P: Optional[ThaiG2P] = None
+_THAI_G2P: ThaiG2P | None = None
 
 
 def transliterate(
     text: str,
-    providers: Optional[list[str]] = None,
-    model_path: Optional[str] = None,
+    providers: list[str] | None = None,
+    model_path: str | None = None,
 ) -> str:
-    """Transliterate Thai text using Thai G2P v4 model.
+    """
+    Transliterate Thai text using Thai G2P v4 model.
 
     :param str text: Thai text to be transliterated.
-    :param Optional[list[str]] providers: ONNX runtime execution providers
+    :param list[str] | None providers: ONNX runtime execution providers
         (default is ``['CPUExecutionProvider']``).
-    :param Optional[str] model_path: Hugging Face model repository or local directory path
+    :param str | None model_path: Hugging Face model repository or local directory path
         (default is ``'pythainlp/thaig2p-v4'``).
     :return: IPA transcription.
     :rtype: str
@@ -197,4 +204,3 @@ __all__: list[str] = [
     "ThaiG2PV4",
     "transliterate",
 ]
-

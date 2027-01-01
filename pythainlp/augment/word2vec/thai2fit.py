@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2016-2026 PyThaiNLP Project
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
-from __future__ import annotations
+"""Augment Thai text using word2vec from Thai2Fit."""
 
-from typing import Optional
+from __future__ import annotations
 
 from pythainlp.augment.word2vec.core import Word2VecAug
 from pythainlp.corpus import get_corpus_path
@@ -11,28 +11,34 @@ from pythainlp.tokenize import thai2fit_tokenizer
 
 
 class Thai2fitAug:
-    """Text Augment using word2vec from Thai2Fit
+    """
+    Augment Thai text using word2vec from Thai2Fit.
 
     Thai2Fit:
     `github.com/cstorm125/thai2fit <https://github.com/cstorm125/thai2fit>`_
     """
 
-    thai2fit_wv: Optional[str]
+    thai2fit_wv: str | None
     aug: Word2VecAug
 
     def __init__(self) -> None:
-        self.thai2fit_wv: Optional[str] = get_corpus_path("thai2fit_wv")
+        """Initialize the Thai2Fit word2vec augmenter."""
+        self.thai2fit_wv: str | None = get_corpus_path("thai2fit_wv")
         self.load_w2v()
 
     def tokenizer(self, text: str) -> list[str]:
-        """:param str text: Thai text
-        :rtype: List[str]
+        """
+        Tokenize text into a list of words.
+
+        :param str text: Thai text to tokenize
+        :return: list of words
+        :rtype: list[str]
         """
         tok = thai2fit_tokenizer()
         return tok.word_tokenize(text)
 
     def load_w2v(self) -> None:
-        """Load Thai2Fit's word2vec model"""
+        """Load the Thai2Fit word2vec model."""
         if not self.thai2fit_wv:
             raise FileNotFoundError(
                 "corpus-not-found name='thai2fit_wv'\n"
@@ -47,18 +53,21 @@ class Thai2fitAug:
     def augment(
         self, sentence: str, n_sent: int = 1, p: float = 0.7
     ) -> list[tuple[str, ...]]:
-        """Text Augment using word2vec from Thai2Fit
+        """
+        Augment text using word2vec from Thai2Fit.
 
-        :param str sentence: Thai sentence
-        :param int n_sent: number of sentence
-        :param float p: probability of word
+        :param str sentence: Thai text to augment
+        :param int n_sent: number of augmented sentences
+        :param float p: minimum similarity score of a replacement word
 
-        :return: list of text augmented
-        :rtype: List[Tuple[str]]
+        :return: list of augmented sentences, each a tuple of words
+        :rtype: list[tuple[str, ...]]
 
         :Example:
 
-            >>> from pythainlp.augment.word2vec import Thai2fitAug  # doctest: +SKIP
+            >>> from pythainlp.augment.word2vec import (
+            ...     Thai2fitAug,
+            ... )  # doctest: +SKIP
 
             >>> aug = Thai2fitAug()  # doctest: +SKIP
             >>> aug.augment("ผมเรียน", n_sent=2, p=0.5)  # doctest: +SKIP

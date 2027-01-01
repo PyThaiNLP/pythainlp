@@ -17,7 +17,7 @@ from pythainlp.tag import (
 
 
 class TagTransformersTestCaseN(unittest.TestCase):
-    """Tests for transformers-based engines (requires transformers and torch)"""
+    """Tests for transformers-based engines (requires transformers and torch)."""
 
     def test_NER_class(self):
         with self.assertRaises(ValueError):
@@ -59,7 +59,9 @@ class TagTransformersTestCaseN(unittest.TestCase):
         self.assertIsInstance(tokens, list)
         self.assertIsInstance(entities, list)
 
-        tokens_top, entities_top = nner.tag("แมวทำอะไรตอนห้าโมงเช้า", top_level_only=True)
+        tokens_top, entities_top = nner.tag(
+            "แมวทำอะไรตอนห้าโมงเช้า", top_level_only=True
+        )
         self.assertIsInstance(tokens_top, list)
         self.assertIsInstance(entities_top, list)
         # Top-level entities should be less than or equal to all entities
@@ -96,4 +98,38 @@ class TagTransformersTestCaseN(unittest.TestCase):
                 sentence="แมวทำอะไรตอนห้าโมงเช้า",
                 engine="bert",
                 corpus="non-existing corpus",
+            )
+
+    def test_pos_tag_transformers_phayathaibert_tud(self):
+        upos = {
+            "ADJ",
+            "ADP",
+            "ADV",
+            "AUX",
+            "CCONJ",
+            "DET",
+            "NOUN",
+            "NUM",
+            "PART",
+            "PRON",
+            "PROPN",
+            "PUNCT",
+            "SCONJ",
+            "SYM",
+            "VERB",
+        }
+        result = pos_tag_transformers(
+            sentence="ฉันกินข้าวที่ร้านอาหาร",
+            engine="phayathaibert",
+            corpus="tud",
+        )
+        self.assertEqual(len(result), 1)
+        self.assertGreater(len(result[0]), 0)
+        tags = {tag for _, tag in result[0]}
+        self.assertLessEqual(tags, upos, tags - upos)
+        self.assertIn("VERB", tags)
+
+        with self.assertRaises(ValueError):
+            pos_tag_transformers(
+                sentence="แมวทำอะไร", engine="phayathaibert", corpus="pud"
             )

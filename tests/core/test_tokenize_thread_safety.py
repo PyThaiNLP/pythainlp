@@ -3,9 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Thread-safety tests for word tokenization engines."""
 
+from __future__ import annotations
+
 import threading
 import unittest
-from typing import Optional
 
 from pythainlp.corpus.common import thai_words
 from pythainlp.tokenize import Trie, word_tokenize
@@ -31,7 +32,7 @@ class TestThreadSafety(unittest.TestCase):
         engine: str,
         results: list[object],
         index: int,
-        custom_dict: Optional[Trie] = None,
+        custom_dict: Trie | None = None,
         iterations: int = 10,
     ) -> None:
         """Worker function for thread testing."""
@@ -46,8 +47,8 @@ class TestThreadSafety(unittest.TestCase):
                 elif results[index] != tokens:
                     # Different results indicate a thread-safety issue
                     results[index] = "INCONSISTENT"
-        except Exception as e:
-            results[index] = f"ERROR: {str(e)}"
+        except Exception as e:  # noqa: BLE001 - collect any thread error
+            results[index] = f"ERROR: {e!s}"
 
     def test_newmm_thread_safety(self):
         """Test thread safety of newmm engine."""

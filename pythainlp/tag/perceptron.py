@@ -1,11 +1,9 @@
 # SPDX-FileCopyrightText: 2016-2026 PyThaiNLP Project
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
-"""Perceptron part-of-speech tagger"""
+"""Perceptron part-of-speech tagger."""
 
 from __future__ import annotations
-
-from typing import Optional
 
 from pythainlp.corpus import corpus_path, get_corpus_path
 from pythainlp.tag import PerceptronTagger, blackboard, orchid
@@ -25,11 +23,11 @@ _TDTB_PATH: str = safe_path_join(corpus_path(), _TDTB_FILENAME)
 _TUD_FILENAME: str = "pos_tud_perceptron.json"
 _TUD_PATH: str = safe_path_join(corpus_path(), _TUD_FILENAME)
 
-_BLACKBOARD_TAGGER: Optional[PerceptronTagger] = None
-_ORCHID_TAGGER: Optional[PerceptronTagger] = None
-_PUD_TAGGER: Optional[PerceptronTagger] = None
-_TDTB_TAGGER: Optional[PerceptronTagger] = None
-_TUD_TAGGER: Optional[PerceptronTagger] = None
+_BLACKBOARD_TAGGER: PerceptronTagger | None = None
+_ORCHID_TAGGER: PerceptronTagger | None = None
+_PUD_TAGGER: PerceptronTagger | None = None
+_TDTB_TAGGER: PerceptronTagger | None = None
+_TUD_TAGGER: PerceptronTagger | None = None
 
 
 def _orchid_tagger() -> PerceptronTagger:
@@ -76,9 +74,13 @@ def _tud_tagger() -> PerceptronTagger:
 
 
 def tag(words: list[str], corpus: str = "pud") -> list[tuple[str, str]]:
-    """:param list words: a list of tokenized words
-    :param str corpus: corpus name (orchid, pud)
-    :return: a list of tuples (word, POS tag)
+    """
+    Tag words with part-of-speech (POS) tags using the perceptron tagger.
+
+    :param list[str] words: list of words to be tagged
+    :param str corpus: corpus used to train the tagger model
+        (orchid, orchid_ud, blackboard, blackboard_ud, pud, tdtb, tud)
+    :return: list of tuples (word, POS tag)
     :rtype: list[tuple[str, str]]
     """
     if not words:

@@ -1,24 +1,19 @@
 # SPDX-FileCopyrightText: 2016-2026 PyThaiNLP Project
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
-"""Named-entity recognizer"""
+"""Named entity recognizer."""
 
 from __future__ import annotations
 
 __all__: list[str] = ["ThaiNameTagger"]
 
 
-from typing import TYPE_CHECKING, Union
-
 from pythainlp.corpus import get_corpus_path, thai_stopwords
+from pythainlp.tag._utils import _iob_to_markup
+from pythainlp.tag.crf import CRFTagger
 from pythainlp.tag.pos_tag import pos_tag
 from pythainlp.tokenize import word_tokenize
 from pythainlp.util import is_thai
-
-if TYPE_CHECKING:
-    from pycrfsuite import (
-        Tagger as CRFTagger,  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[missing-module-attribute]
-    )
 
 _TOKENIZER_ENGINE: str = "mm"
 
@@ -27,10 +22,8 @@ def _is_stopword(word: str) -> bool:  # เช็คว่าเป็นคำ�
     return word in thai_stopwords()
 
 
-def _doc2features(
-    doc: list[tuple[str, str]], i: int
-) -> dict[str, Union[str, bool]]:
-    features: dict[str, Union[str, bool]]
+def _doc2features(doc: list[tuple[str, str]], i: int) -> dict[str, str | bool]:
+    features: dict[str, str | bool]
     word = doc[i][0]
     postag = doc[i][1]
 
@@ -50,7 +43,7 @@ def _doc2features(
     if i > 0:
         prevword = doc[i - 1][0]
         prevpostag = doc[i - 1][1]
-        prev_features: dict[str, Union[str, bool]] = {
+        prev_features: dict[str, str | bool] = {
             "word.prevword": prevword,
             "word.previsspace": prevword.isspace(),
             "word.previsthai": is_thai(prevword),
@@ -66,7 +59,7 @@ def _doc2features(
     if i < len(doc) - 1:
         nextword = doc[i + 1][0]
         nextpostag = doc[i + 1][1]
-        next_features: dict[str, Union[str, bool]] = {
+        next_features: dict[str, str | bool] = {
             "word.nextword": nextword,
             "word.nextisspace": nextword.isspace(),
             "word.nextpostag": nextpostag,
@@ -82,35 +75,35 @@ def _doc2features(
 
 
 class ThaiNameTagger:
-    """Thai named-entity recognizer or Thai NER.
-    This function supports Thai NER 1.4 and 1.5 only.
-    :param str version: Thai NER version.
-        It supports Thai NER 1.4 & 1.5.
-        The default value is `1.4
+    """
+    Thai named entity recognizer (Thai NER).
+
+    This class supports Thai NER 1.4 and 1.5 only.
+
+    :param str version: Thai NER version, ``"1.4"`` (default)
+        or ``"1.5"``
 
     :Example:
 
         >>> from pythainlp.tag.thainer import ThaiNameTagger  # doctest: +SKIP
 
         >>> thainer14 = ThaiNameTagger(version="1.4")  # doctest: +SKIP
-        >>> thainer14.get_ner("วันที่ 15 ก.ย. 61 ทดสอบระบบเวลา 14:49 น.")  # doctest: +SKIP
+        >>> thainer14.get_ner(
+        ...     "วันที่ 15 ก.ย. 61 ทดสอบระบบเวลา 14:49 น."
+        ... )  # doctest: +SKIP
     """
 
     crf: CRFTagger
     pos_tag_name: str
 
     def __init__(self, version: str = "1.4") -> None:
-        """Thai named-entity recognizer.
-
-        :param str version: Thai NER version.
-                            It's support Thai NER 1.4 & 1.5.
-                            The default value is `1.4`
         """
-        from pycrfsuite import (
-            Tagger as CRFTagger,  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[missing-module-attribute]
-        )
+        Initialize the Thai named entity recognizer.
 
-        self.crf: "CRFTagger" = CRFTagger()
+        :param str version: Thai NER version, ``"1.4"`` (default)
+            or ``"1.5"``
+        """
+        self.crf: CRFTagger = CRFTagger()
 
         if version == "1.4":
             model_path = get_corpus_path("thainer-1.4", version="1.4")
@@ -123,8 +116,10 @@ class ThaiNameTagger:
                 )
             self.crf.open(model_path)
             self.pos_tag_name: str = "orchid_ud"
-        elif version == "1.5":
-            model_path = get_corpus_path("thainer", version="1.5")
+        elif version in ("1.5", "1.5.1"):
+            model_path = get_corpus_path("thainer", version="1.5.1")
+            if not model_path:
+                model_path = get_corpus_path("thainer", version="1.5")
             if not model_path:
                 raise FileNotFoundError(
                     "corpus-not-found name='thainer'\n"
@@ -137,20 +132,19 @@ class ThaiNameTagger:
 
     def get_ner(
         self, text: str, pos: bool = True, tag: bool = False
-    ) -> Union[list[tuple[str, str]], list[tuple[str, str, str]], str]:
-        """This function tags named-entities in text in IOB format.
+    ) -> list[tuple[str, str]] | list[tuple[str, str, str]] | str:
+        """
+        Tag named entities in text in IOB format.
 
-        :param str text: text in Thai to be tagged
-        :param bool pos: To include POS tags in the results (`True`) or
-                            exclude (`False`). The default value is `True`
-        :param bool tag: output HTML-like tags.
-        :return: a list of tuples associated with tokenized words, NER tags,
-                 POS tags (if the parameter `pos` is specified as `True`),
-                 and output HTML-like tags (if the parameter `tag` is
-                 specified as `True`).
-                 Otherwise, return a list of tuples associated with tokenized
-                 words and NER tags
-        :rtype: Union[list[tuple[str, str]], list[tuple[str, str, str]], str]
+        :param str text: Thai text to be tagged
+        :param bool pos: include POS tags in the results (``True``,
+            default) or exclude them (``False``)
+        :param bool tag: return the text with HTML-like tags
+            instead of a list of tuples
+        :return: list of tuples of word, POS tag (if ``pos`` is ``True``),
+            and named entity tag; or the text with HTML-like tags
+            (if ``tag`` is ``True``)
+        :rtype: list[tuple[str, str]] | list[tuple[str, str, str]] | str
 
         :Note:
             * For the POS tags to be included in the results, this function
@@ -198,25 +192,7 @@ class ThaiNameTagger:
         sent_ner = [(pos_tags[i][0], data) for i, data in enumerate(y)]
 
         if tag:
-            temp = ""
-            sent = ""
-            for idx, (word, ner) in enumerate(sent_ner):
-                if ner.startswith("B-") and temp != "":
-                    sent += "</" + temp + ">"
-                    temp = ner[2:]
-                    sent += "<" + temp + ">"
-                elif ner.startswith("B-"):
-                    temp = ner[2:]
-                    sent += "<" + temp + ">"
-                elif ner == "O" and temp != "":
-                    sent += "</" + temp + ">"
-                    temp = ""
-                sent += word
-
-                if idx == len(sent_ner) - 1 and temp != "":
-                    sent += "</" + temp + ">"
-
-            return sent
+            return _iob_to_markup(sent_ner)
 
         if pos:
             return [
@@ -229,5 +205,5 @@ class ThaiNameTagger:
     @staticmethod
     def _extract_features(
         doc: list[tuple[str, str]],
-    ) -> list[dict[str, Union[str, bool]]]:
+    ) -> list[dict[str, str | bool]]:
         return [_doc2features(doc, i) for i in range(len(doc))]

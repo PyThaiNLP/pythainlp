@@ -36,14 +36,13 @@ inside that test suite's directory.
 The following table outlines the automated test coverage across
 supported Python versions and operating systems:
 
-| Python         | Ubuntu  | Windows | macOS |
-| -------------- | ------- | ------- | ----- |
-| 3.14 (Latest)  | O+C     | O       | O     |
-| 3.13           | O+C+X   | O+C     | O+C   |
-| 3.12           | O       |         |       |
-| 3.11           | O       |         |       |
-| 3.10           | O       |         |       |
-| 3.9 (Earliest) | O+C     | O+C     | O+C   |
+| Python          | Ubuntu  | Windows | macOS |
+| --------------- | ------- | ------- | ----- |
+| 3.14 (Latest)   | O+C     | O       | O     |
+| 3.13            | O+C+X   | O+C     | O+C   |
+| 3.12            | O       |         |       |
+| 3.11            | O       |         |       |
+| 3.10 (Earliest) | O+C     | O+C     | O+C   |
 
 The CI/CD test workflow is at
 <https://github.com/PyThaiNLP/pythainlp/blob/dev/.github/workflows/unittest.yml>.
@@ -63,8 +62,8 @@ The CI/CD test workflow is at
   - Need dependencies from `pip install "pythainlp[compact]"`
 - Test a limited set of functionalities that rely on a stable
   and small set of dependencies.
-- These dependencies are `PyYAML`, `nlpo3`, `numpy`, `pyicu`,
-  and `python-crfsuite`.
+- These dependencies are `PyYAML`, `nlpo3`, `numpy`,
+  and `pyicu`.
 - Includes corpus download/remove tests (may require network access).
 - Tested on:
   - All OSes: earliest and second-latest supported Python versions
@@ -142,6 +141,7 @@ By separating tests by dependency group, we can:
   - Need dependencies from `pip install "pythainlp[noauto-onnx]"`
 - Tests requiring ONNX Runtime:
   - attacut, deepcut, oskut, sefr_cut tokenizers (via LEKCut / ONNX)
+  - phayathaibert POS tagger (downloads a ~530 MB model on first run)
 - Dependencies: ~200-500 MB
 - Test case class suffix: `TestCaseN`
 
@@ -164,6 +164,31 @@ By separating tests by dependency group, we can:
   - External API calls
 - Requires: Internet connection, may involve large downloads
 - Test case class suffix: `TestCaseN`
+
+## Test coverage
+
+Expected coverage: at least 80% overall, and at least 95% for new and
+changed code.
+
+CI runs `diff-cover` on pull requests, in the job that runs the core,
+compact, and extra tests:
+
+- Modules listed in `tests/diff-cover-noauto.txt` need dependencies (such as
+  torch) that CI does not install. CI reports their coverage but does not
+  gate on it. Run the noauto suites locally and meet the same 95%.
+- New and changed code in all other modules must reach 95%.
+- Add a module to the list when it needs a heavy dependency that CI cannot
+  install. Keep the list sorted, one path per line.
+
+To run the same check locally (needs `pip install -e ".[compact,extra,dev]"`):
+
+```sh
+make diff-cover DIFF_BASE=upstream/main
+```
+
+`DIFF_BASE` is the branch to compare against (default: `origin/main`).
+`DIFF_COVER_TESTS` sets the test suites to run
+(default: `tests.core tests.compact tests.extra`).
 
 ## Robustness tests (test_robustness.py)
 

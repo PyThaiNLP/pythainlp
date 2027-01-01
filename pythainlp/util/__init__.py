@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2016-2026 PyThaiNLP Project
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
-"""Utility functions, like date conversion and digit conversion"""
+"""Utility functions, such as date and digit conversion."""
 
 __all__: list[str] = [
     "Trie",
     "abbreviation_to_full_text",
+    "analyze_thai_text",
     "arabic_digit_to_thai_digit",
     "bahttext",
     "censor_profanity",
@@ -30,12 +31,12 @@ __all__: list[str] = [
     "isthai",
     "isthaichar",
     "longest_common_subsequence",
+    "maiyamok",
     "nectec_to_ipa",
     "normalize",
     "now_reign_year",
     "num_to_thaiword",
     "num_to_thaiword_float",
-    "maiyamok",
     "rank",
     "reign_year_to_ad",
     "remove_dangling",
@@ -51,19 +52,21 @@ __all__: list[str] = [
     "sound_syllable",
     "spell_syllable",
     "spell_word",
-    "spelling",
     "spell_words",
+    "spelling",
     "syllable_length",
     "syllable_open_close_detector",
     "text_to_arabic_digit",
     "text_to_num",
     "text_to_thai_digit",
     "th_zodiac",
+    "thai_char_to_name",
     "thai_consonant_to_spelling",
     "thai_digit_to_arabic_digit",
     "thai_keyboard_dist",
-    "thai_strptime",
+    "thai_name_to_char",
     "thai_strftime",
+    "thai_strptime",
     "thai_to_eng",
     "thai_word_tone_detector",
     "thaiword_to_date",
@@ -76,7 +79,6 @@ __all__: list[str] = [
     "tone_detector",
     "tone_to_spelling",
     "words_to_num",
-    "analyze_thai_text",
 ]
 
 from pythainlp.util import spell_words  # noqa: I001 - keep block order to avoid circular imports
@@ -118,7 +120,11 @@ from pythainlp.util.normalize import (
     remove_zw,
     reorder_vowels,
 )
-from pythainlp.util.numtoword import bahttext, num_to_thaiword, num_to_thaiword_float
+from pythainlp.util.numtoword import (
+    bahttext,
+    num_to_thaiword,
+    num_to_thaiword_float,
+)
 from pythainlp.util.phoneme import ipa_to_rtgs, nectec_to_ipa, remove_tone_ipa
 from pythainlp.util.profanity import (
     censor_profanity,
@@ -143,6 +149,7 @@ from pythainlp.util.thai import (
     isthaichar,
     thai_word_tone_detector,
 )
+from pythainlp.util.thai_char_name import thai_char_to_name, thai_name_to_char
 from pythainlp.util.thai_lunar_date import th_zodiac, to_lunar_date
 from pythainlp.util.time import thaiword_to_time, time_to_thaiword
 from pythainlp.util.trie import Trie, dict_trie
@@ -152,13 +159,13 @@ from pythainlp.util.wordtonum import text_to_num, thaiword_to_num, words_to_num
 # sound_syllable and pronounce have to be imported last,
 # to prevent circular import issues.
 # Other imports should be above this line, sorted.
-from pythainlp.util.syllable import (  # noqa: I001
+from pythainlp.util.syllable import (
     sound_syllable,
     syllable_length,
     syllable_open_close_detector,
     tone_detector,
 )
-from pythainlp.util.pronounce import (  # noqa: I001
+from pythainlp.util.pronounce import (
     rhyme,
     spelling,
     thai_consonant_to_spelling,

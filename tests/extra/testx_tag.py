@@ -11,7 +11,6 @@ from pythainlp.tag.thainer import ThaiNameTagger
 
 
 class TagTestCaseX(unittest.TestCase):
-
     def test_thai_name_tagger_1_5(self):
         ner = ThaiNameTagger(version="1.5")
         self.assertEqual(ner.get_ner(""), [])
@@ -60,8 +59,7 @@ class TagTestCaseX(unittest.TestCase):
         )
         self.assertEqual(
             ner.get_ner("วันที่ 15 ก.ย. 61 ทดสอบระบบเวลา 14:49 น.", tag=True),
-            "วันที่ <DATE>15 ก.ย. 61</DATE> "
-            "ทดสอบระบบเวลา <TIME>14:49 น.</TIME>",
+            "วันที่ <DATE>15 ก.ย. 61</DATE> ทดสอบระบบเวลา <TIME>14:49 น.</TIME>",
         )
         self.assertEqual(
             ner.get_ner(
@@ -117,7 +115,7 @@ class TagTestCaseX(unittest.TestCase):
 
 
 class TagTLTKTestCaseX(unittest.TestCase):
-    """Tests for tltk engine POS tagging and NER"""
+    """Tests for tltk engine POS tagging and NER."""
 
     def test_pos_tag_tltk(self):
         tokens = ["ผม", "รัก", "คุณ"]
@@ -151,3 +149,13 @@ class TagTLTKTestCaseX(unittest.TestCase):
                 tag=True,
             )
         )
+        self.assertIsNotNone(
+            tltk.get_ner(
+                "โทร +66-2-1234567 email: test@example.com (ยาวมากๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆๆ) 100% #tag"
+            )
+        )
+        self.assertEqual(tltk._change_tag("#", "N"), "SYM")
+        self.assertEqual(tltk._change_tag("123", "N"), "NUM")
+        self.assertEqual(tltk._change_tag("word", "N"), "SYM")
+        self.assertEqual(tltk._change_tag("a_b", "N"), "X")
+        self.assertEqual(tltk._wrd_len("123456789012345678901"), "l")

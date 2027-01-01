@@ -11,16 +11,18 @@ kv = KhaveeVerifier()
 
 
 class KhaveeTestCase(unittest.TestCase):
-
     """
-    Tests for KhaveeVerifier.check_sara, check_marttra, is_sumpus, and check_aek_too methods.
-    check_klon method is tested in KhaveeCheckKlonExtendedTestCase class in test_khavee_extended.py.
+    Test KhaveeVerifier methods.
+
+    Cover check_sara, check_marttra, is_sumpus, check_aek_too, and check_klon.
     """
 
     def test_check_sara(self):
         """
-        Test check_sara with basic, reduced, complex, embedded,
-        and standalone character vowels.
+        Test check_sara with several vowel forms.
+
+        Covers basic, reduced, complex, embedded, and standalone
+        character vowels.
         """
         # Basic Vowels
         self.assertEqual(kv.check_sara("ฉะ"), "อะ")
@@ -575,7 +577,6 @@ class KhaveeTestCase(unittest.TestCase):
 
 
 class KhaveeCheckKaruLahuTestCase(unittest.TestCase):
-
     def setUp(self):
         """Set up test fixtures."""
         self.kv = KhaveeVerifier()
@@ -583,13 +584,60 @@ class KhaveeCheckKaruLahuTestCase(unittest.TestCase):
     def test_karu_words(self):
         """Test that all specified heavy syllables (Karu) are correctly identified."""
         karu_words = [
-            "กด", "กา", "กาน",
-            "ใน", "นา", "มี", "ปู", "ตา", "ดำ", "วัว", "ลาก", "ไถ", "พุทธ",
-            "สันดาน", "มูล", "หมองมัว", "ยั่ว", "เอว", "เจ็บ", "โสภา", "ศาลา",
-            "วัด", "แม่", "ข้าวสาร", "ดวงใจ", "ไฉไล", "เขลา", "เนื้อ", "เต้น",
-            "ทั่ว", "ร่าง", "สั่น", "ไหว", "ช่อฟ้า", "หัว", "อีกา", "สาม",
-            "ฤาษี", "คาวี", "วับวาบ", "ญาณ", "เรา", "ครอง", "แผ่นดิน", "โดย",
-            "ธรรม", "พรรณ", "เย้ยหยัน", "ดุก", "โดด", "โลด", "หยอย", "น้ำ", "พร่ำ"
+            "กด",
+            "กา",
+            "กาน",
+            "ใน",
+            "นา",
+            "มี",
+            "ปู",
+            "ตา",
+            "ดำ",
+            "วัว",
+            "ลาก",
+            "ไถ",
+            "พุทธ",
+            "สันดาน",
+            "มูล",
+            "หมองมัว",
+            "ยั่ว",
+            "เอว",
+            "เจ็บ",
+            "โสภา",
+            "ศาลา",
+            "วัด",
+            "แม่",
+            "ข้าวสาร",
+            "ดวงใจ",
+            "ไฉไล",
+            "เขลา",
+            "เนื้อ",
+            "เต้น",
+            "ทั่ว",
+            "ร่าง",
+            "สั่น",
+            "ไหว",
+            "ช่อฟ้า",
+            "หัว",
+            "อีกา",
+            "สาม",
+            "ฤาษี",
+            "คาวี",
+            "วับวาบ",
+            "ญาณ",
+            "เรา",
+            "ครอง",
+            "แผ่นดิน",
+            "โดย",
+            "ธรรม",
+            "พรรณ",
+            "เย้ยหยัน",
+            "ดุก",
+            "โดด",
+            "โลด",
+            "หยอย",
+            "น้ำ",
+            "พร่ำ",
         ]
 
         for word in karu_words:
@@ -599,12 +647,45 @@ class KhaveeCheckKaruLahuTestCase(unittest.TestCase):
     def test_lahu_words(self):
         """Test that all specified light syllables (Lahu) are correctly identified."""
         lahu_words = [
-            "บ", "บ่", "ณ", "ธ", "ก็", "ฤ", "ฦ",
-            "ชะ", "กระ", "ยะ", "พะ", "ระ", "ละ", "ประ", "ฉะ",
-            "มติ", "กะปิ", "กะทิ", "กะทะ", "ฐิติ", "อุระ", "อมตะ",
-            "มิ", "จะ", "เกะกะ", "ทะลุ", "รวิ", "วจนะ", "ศศิ",
-            "และ", "สุ", "จิ", "ปุ", "ลิ", "สติ", "พระ",
-            "ระยะ", "เยาะ", "ธุระ"
+            "บ",
+            "บ่",
+            "ณ",
+            "ธ",
+            "ก็",
+            "ฤ",
+            "ฦ",
+            "ชะ",
+            "กระ",
+            "ยะ",
+            "พะ",
+            "ระ",
+            "ละ",
+            "ประ",
+            "ฉะ",
+            "มติ",
+            "กะปิ",
+            "กะทิ",
+            "กะทะ",
+            "ฐิติ",
+            "อุระ",
+            "อมตะ",
+            "มิ",
+            "จะ",
+            "เกะกะ",
+            "ทะลุ",
+            "รวิ",
+            "วจนะ",
+            "ศศิ",
+            "และ",
+            "สุ",
+            "จิ",
+            "ปุ",
+            "ลิ",
+            "สติ",
+            "พระ",
+            "ระยะ",
+            "เยาะ",
+            "ธุระ",
         ]
 
         for word in lahu_words:
@@ -613,19 +694,17 @@ class KhaveeCheckKaruLahuTestCase(unittest.TestCase):
 
     def test_invalid_karu_lahu_words(self):
         """
-            Test that invalid words are not identified as karu or lahu and should return False.
-            This includes empty strings.
+        Test that invalid words are not karu or lahu.
+
+        Each invalid word, including an empty string, returns False.
         """
-        invalid_karu_lahu_words = [
-            ""
-        ]
+        invalid_karu_lahu_words = [""]
         for word in invalid_karu_lahu_words:
             with self.subTest(word=word):
                 self.assertEqual(self.kv.check_karu_lahu(word), False)
 
 
 class KhaveeHandleKarunTestCase(unittest.TestCase):
-
     """Tests for KhaveeVerifier.handle_karun_sound_silence."""
 
     def setUp(self):
@@ -636,13 +715,17 @@ class KhaveeHandleKarunTestCase(unittest.TestCase):
         """Test that words without karun are unchanged."""
         self.assertEqual(self.kv.handle_karun_sound_silence("คน"), "คน")
         self.assertEqual(self.kv.handle_karun_sound_silence("กา"), "กา")
-        self.assertEqual(self.kv.handle_karun_sound_silence(""), "")  # empty string unchanged
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence(""), ""
+        )  # empty string unchanged
         # internal karun unchanged
         self.assertEqual(self.kv.handle_karun_sound_silence("การ์ตูน"), "การ์ตูน")
         self.assertEqual(self.kv.handle_karun_sound_silence("โอร์ม"), "โอร์ม")
         self.assertEqual(self.kv.handle_karun_sound_silence("กอล์ฟ"), "กอล์ฟ")
         self.assertEqual(self.kv.handle_karun_sound_silence("ฟิล์ม"), "ฟิล์ม")
-        self.assertEqual(self.kv.handle_karun_sound_silence("สตาร์ตอัป"), "สตาร์ตอัป")
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("สตาร์ตอัป"), "สตาร์ตอัป"
+        )
 
     def test_word_ending_with_karun_stripped(self):
         """Test that karun and preceding consonant are stripped from end of word."""
@@ -654,33 +737,50 @@ class KhaveeHandleKarunTestCase(unittest.TestCase):
 
     def test_complex_karun_stripped(self):
         """
-        Test complex karun stripping with single, multi-consonant,
-        and vowel-embedded patterns.
+        Test complex karun stripping.
+
+        Covers single, multi-consonant, and vowel-embedded patterns.
         """
         # Explicit evaluation of single, multi-consonant, and vowel-embedded Karun rules
         self.assertEqual(self.kv.handle_karun_sound_silence("จันทร์"), "จัน")
         self.assertEqual(self.kv.handle_karun_sound_silence("สิทธิ์"), "สิท")
         self.assertEqual(self.kv.handle_karun_sound_silence("กษัตริย์"), "กษัต")
-        self.assertEqual(self.kv.handle_karun_sound_silence("พระลักษมณ์"), "พระลัก")
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("พระลักษมณ์"), "พระลัก"
+        )
         self.assertEqual(self.kv.handle_karun_sound_silence("อินทรีย์"), "อินทรี")
-        self.assertEqual(self.kv.handle_karun_sound_silence("ภาพยนตร์"), "ภาพยน")
-        self.assertEqual(self.kv.handle_karun_sound_silence("กาสาวพัสตร์"), "กาสาวพัส")
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("ภาพยนตร์"), "ภาพยน"
+        )
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("กาสาวพัสตร์"), "กาสาวพัส"
+        )
         self.assertEqual(self.kv.handle_karun_sound_silence("ไปรษณีย์"), "ไปรษณี")
         self.assertEqual(self.kv.handle_karun_sound_silence("สัปดาห์"), "สัปดา")
         self.assertEqual(self.kv.handle_karun_sound_silence("เฮิรตซ์"), "เฮิรต")
-        self.assertEqual(self.kv.handle_karun_sound_silence("วิศวกรรมศาสตร์"), "วิศวกรรมศาส")
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("วิศวกรรมศาสตร์"), "วิศวกรรมศาส"
+        )
         self.assertEqual(self.kv.handle_karun_sound_silence("กบินทร์"), "กบิน")
-        self.assertEqual(self.kv.handle_karun_sound_silence("นราธิเบนทร์"), "นราธิเบน")
-        self.assertEqual(self.kv.handle_karun_sound_silence("พรหมจรรย์"), "พรหมจรร")
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("นราธิเบนทร์"), "นราธิเบน"
+        )
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("พรหมจรรย์"), "พรหมจรร"
+        )
         self.assertEqual(self.kv.handle_karun_sound_silence("กรณีย์"), "กรณี")
         self.assertEqual(self.kv.handle_karun_sound_silence("รังสิมันตุ์"), "รังสิมัน")
-        self.assertEqual(self.kv.handle_karun_sound_silence("รามเกียรติ์"), "รามเกียร")
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("รามเกียรติ์"), "รามเกียร"
+        )
         self.assertEqual(self.kv.handle_karun_sound_silence("ทรลักษณ์"), "ทรลัก")
         self.assertEqual(self.kv.handle_karun_sound_silence("ธำมรงค์"), "ธำมรง")
         self.assertEqual(self.kv.handle_karun_sound_silence("ศัพท์"), "ศัพ")
         self.assertEqual(self.kv.handle_karun_sound_silence("ฉันท์"), "ฉัน")
         self.assertEqual(self.kv.handle_karun_sound_silence("เจ้าเล่ห์"), "เจ้าเล่")
-        self.assertEqual(self.kv.handle_karun_sound_silence("สงเคราะห์"), "สงเคราะ")
+        self.assertEqual(
+            self.kv.handle_karun_sound_silence("สงเคราะห์"), "สงเคราะ"
+        )
         self.assertEqual(self.kv.handle_karun_sound_silence("ราชทัณฑ์"), "ราชทัณ")
         self.assertEqual(self.kv.handle_karun_sound_silence("สวาสดิ์"), "สวาส")
         self.assertEqual(self.kv.handle_karun_sound_silence("สุปรีดิ์"), "สุปรี")
@@ -691,7 +791,6 @@ class KhaveeHandleKarunTestCase(unittest.TestCase):
 
 
 class KhaveeIsTrueFinalTestCase(unittest.TestCase):
-
     """Tests for internal method KhaveeVerifier._is_true_final."""
 
     def setUp(self):
@@ -722,7 +821,6 @@ class KhaveeIsTrueFinalTestCase(unittest.TestCase):
 
 
 class KhaveeCheckAekTooEdgeCasesTestCase(unittest.TestCase):
-
     """Edge-case tests for KhaveeVerifier.check_aek_too."""
 
     def setUp(self):
@@ -736,11 +834,15 @@ class KhaveeCheckAekTooEdgeCasesTestCase(unittest.TestCase):
 
     def test_dead_syllable_as_aek_flag(self):
         """Test dead_syllable_as_aek flag behavior."""
-        self.assertEqual(self.kv.check_aek_too("บท", dead_syllable_as_aek=True), "aek")
+        self.assertEqual(
+            self.kv.check_aek_too("บท", dead_syllable_as_aek=True), "aek"
+        )
 
     def test_dead_syllable_without_flag_returns_false(self):
         """Test that dead syllables return False when flag is not set."""
-        self.assertFalse(self.kv.check_aek_too("บท", dead_syllable_as_aek=False))
+        self.assertFalse(
+            self.kv.check_aek_too("บท", dead_syllable_as_aek=False)
+        )
 
     def test_list_with_non_string_element_raises(self):
         """Test that list with non-string element raises TypeError."""
@@ -752,12 +854,267 @@ class KhaveeCheckAekTooEdgeCasesTestCase(unittest.TestCase):
         # word with both ่ and ้ should return False
         self.assertFalse(self.kv.check_aek_too("ก่้"))
 
-# Test KhaveeCheckKlonExtendedTestCase is moved to tests/extra/test_khavee_extra.py
-# because it use extra dependency "ssg" that is not part of the core test
+
+class KhaveeCheckKlonExtendedTestCase(unittest.TestCase):
+    """Tests for check_klon k_type=8 and invalid k_type."""
+
+    def setUp(self):
+        """Set up test fixtures."""
+        self.kv = KhaveeVerifier()
+
+    def test_invalid_k_type_returns_error_string(self):
+        """Test that invalid k_type returns error string."""
+        poem = "บทกวีทดสอบ"
+        result = self.kv.check_klon(poem, k_type=99)
+        self.assertIsInstance(result, str)
+        self.assertIn(
+            result,
+            "Something went wrong. Make sure you enter it in the correct form "
+            "(k_type 4 or 8).",
+        )
+
+    def test_incomplete_klon4_poem(self):
+        """Test that incomplete klon4 poem is detected."""
+        result = self.kv.check_klon("ฉันชื่อหมูกรอบ", k_type=4)
+        self.assertIsInstance(result, str)
+        self.assertIn(
+            result,
+            "The poem does not have complete stanzas (บท). "
+            "A stanza must contain exactly 4 sentences (วรรค).",
+        )
+
+    def test_incomplete_klon8_poem(self):
+        """Test that incomplete klon8 poem is detected."""
+        poem = "ฉันชื่อหมูกรอบ"
+        result = self.kv.check_klon(poem, k_type=8)
+        self.assertIsInstance(result, str)
+        self.assertIn(
+            result,
+            "The poem does not have complete stanzas (บท). "
+            "A stanza must contain exactly 4 sentences (วรรค).",
+        )
+
+    def test_check_klon4_incorrect_poem(self):
+        """Test that invalid klon4 poem is detected."""
+        poem = (
+            "มวลไม้ดอกสวด ระรวยกลิ่นหอม หมู่ผึ้งดมดอม พรั่งพร้อมนานา "
+            "ผีเสื้อปีกบาง บินกางปีกมา ช่างงามจับตา เริงร่าสุขใจ"
+        )
+        result = self.kv.check_klon(poem, k_type=4)
+        self.assertIsInstance(result, list)
+        self.assertEqual(
+            result,
+            [
+                (
+                    "Rhyme error in Stanza (บทที่) 1: 'สวด' (Wak 1) "
+                    "does not rhyme with ['ระ', 'รวย'] (Wak 2)"
+                )
+            ],
+        )
+
+    def test_check_klon4_incorrect_poem_2(self):
+        """Test that invalid klon4 poem with wrong inter-stanza rhyme is detected."""
+        poem = (
+            "มวลไม้ดอกสวด ระรวยกลิ่นหอม หมู่ผึ้งดมดอม พรั่งพร้อมนานะ "
+            "ผีเสื้อปีกบาง บินกางปีกมา ช่างงามจับตา เริงร่าสุขใจ"
+        )
+        result = self.kv.check_klon(poem, k_type=4)
+        self.assertIsInstance(result, list)
+        self.assertEqual(
+            result,
+            [
+                (
+                    "Rhyme error in Stanza (บทที่) 1: "
+                    "'สวด' (Wak 1) does not rhyme with ['ระ', 'รวย'] (Wak 2)"
+                ),
+                (
+                    "Inter-stanza rhyme error (ผิดสัมผัสระหว่างบท) between Stanza 1 and 2: "
+                    "'นะ' (Wak 4) does not rhyme with 'มา' (Wak 2)"
+                ),
+            ],
+        )
+
+    def test_check_klon4_correct_poem(self):
+        """Test that valid klon4 poem is recognized."""
+        poem = (
+            "มวลไม้ดอกสวย ระรวยกลิ่นหอม หมู่ผึ้งดมดอม พรั่งพร้อมนานา "
+            "ผีเสื้อปีกบาง บินกางปีกมา ช่างงามจับตา เริงร่าสุขใจ"
+        )
+        self.assertIsNotNone(self.kv.check_klon(poem, k_type=4))
+        result = self.kv.check_klon(poem, k_type=4)
+        self.assertEqual(
+            result, "The poem is correct according to the principle."
+        )
+
+    def test_check_klon8_correct_poem(self):
+        """Test that valid klon8 poem is recognized."""
+        poem = (
+            "มวลไม้ดอกสวยระรวยกลิ่นหอม หมู่ผึ้งดมดอมพรั่งพร้อมนานา "
+            "ผีเสื้อปีกบางบินกางปีกมา ช่างงามจับตาเริงร่าสุขใจ"
+        )
+        self.assertIsNotNone(self.kv.check_klon(poem, k_type=8))
+        result = self.kv.check_klon(poem, k_type=8)
+        self.assertEqual(
+            result, "The poem is correct according to the principle."
+        )
+
+    def test_check_klon8_correct_poem_2(self):
+        """Test that another valid klon8 poem is recognized."""
+        poem = (
+            "แม่รักลูกลูกก็รู้อยู่ว่ารัก คนอื่นสักหมื่นแสนไม่แม้นเหมือน "
+            "จะกินนอนวอนว่าเมตตาเตือน จะจากเรือนร้างแม่ไปแต่ตัว "
+            "แม่วันทองของลูกจงกลับบ้าน เขาจะพาลว้าวุ่นแม่ทูนหัว "
+            "จะก้มหน้าลาไปมิได้กลัว แม่อย่ามัวหมองนักจงหักใจ"
+        )
+        self.assertEqual(
+            self.kv.check_klon(poem, k_type=8),
+            "The poem is correct according to the principle.",
+        )
+
+    def test_check_klon8_correct_poem_3(self):
+        """Test that third valid klon8 poem is recognized."""
+        poem = (
+            "นางกอดจูบลูบหลังแล้วสั่งสอน อำนวยพรพลายน้อยละห้อยไห้ "
+            "พ่อไปดีศรีสวัสดิ์กำจัดภัย จนเติบใหญ่ยิ่งยวดได้บวชเรียน "
+            "ลูกผู้ชายลายมือนั้นคือยศ เเจ้าจงอตส่าห์ทำสม่ำเสมียน "
+            "แล้วพาลูกออกมาข้างท่าเกวียน จะจากเจียนใจขาดอนาถใจ"
+        )
+        self.assertEqual(
+            self.kv.check_klon(poem, k_type=8),
+            "The poem is correct according to the principle.",
+        )
+
+    def test_check_klon8_invalid_poem(self):
+        """
+        Test invalid klon8 poems.
+
+        The poem has too many words (แม่รักลูกลูกก็รู้อยู่ว่ารักมากมาก).
+        """
+        poem = (
+            "แม่รักลูกลูกก็รู้อยู่ว่ารักมากมาก คนอื่นสักหมื่นแสนไม่แม้นเหมือน "
+            "จะกินนอนวอนว่าเมตตาเตือน จะจากเรือนร้างแม่ไปแต่ตัว "
+            "แม่วันทองของลูกจงกลับบ้าน เขาจะพาลว้าวุ่นแม่ทูนหัว "
+            "จะก้มหน้าลาไปมิได้กลัว แม่อย่ามัวหมองนักจงหักใจ"
+        )
+        result = self.kv.check_klon(poem, k_type=8)
+        self.assertIsInstance(result, list)
+        self.assertEqual(
+            result,
+            [
+                (
+                    "Stanza (บทที่) 1 Wak 1: Word count exceeds 10: "
+                    "['แม่', 'รัก', 'ลูก', 'ลูก', 'ก็', 'รู้', 'อยู่', 'ว่า', 'รัก', 'มาก', 'มาก']"
+                ),
+                (
+                    "Rhyme error in Stanza (บทที่) 1: 'มาก' (Wak 1) does not rhyme with "
+                    "['คน', 'อื่น', 'สัก', 'หมื่น', 'แสน'] (Wak 2)"
+                ),
+            ],
+        )
+
+    def test_check_klon8_invalid_poem_2(self):
+        """Test that invalid klon8 poem with incorrect rhyme is detected."""
+        poem = (
+            "แม่รักลูกลูกก็รู้อยู่ว่ารักมาก คนอื่นสักหมื่นแสนไม่แม้นเหมือน "
+            "จะกินนอนวอนว่าเมตตาเตือน จะจากเรือร้างแม่ไปแต่ตัว "
+            "แม่วันทองของลูกจงกลับบ้าน เขาจะพาลว้าวุ่นแม่ทูนหัว "
+            "จะก้มหน้าลาไปมิได้กลัว แม่อย่ามัวหมองนักจงหักใจ"
+        )
+        result = self.kv.check_klon(poem, k_type=8)
+        self.assertIsInstance(result, list)
+        self.assertEqual(
+            result,
+            [
+                (
+                    "Rhyme error in Stanza (บทที่) 1: 'มาก' (Wak 1) "
+                    "does not rhyme with ['คน', 'อื่น', 'สัก', 'หมื่น', 'แสน'] (Wak 2)"
+                ),
+                (
+                    "Rhyme error in Stanza (บทที่) 1: 'เตือน' (Wak 3) does not rhyme with "
+                    "['จะ', 'จาก', 'เรือ', 'ร้าง', 'แม่'] (Wak 4)"
+                ),
+            ],
+        )
+
+    def test_check_klon8_invalid_poem_3(self):
+        """Test that invalid klon8 poem with wrong final word is detected."""
+        poem = (
+            "แม่รักลูกลูกก็รู้อยู่ว่ารัก คนอื่นสักหมื่นแสนไม่แม้นเหมือน "
+            "จะกินนอนวอนว่าเมตตาเตือด จะจากเรือนร้างแม่ไปแต่ตัว "
+            "แม่วันทองของลูกจงกลับบ้าน เขาจะพาลว้าวุ่นแม่ทูนหัว "
+            "จะก้มหน้าลาไปมิได้กลัว แม่อย่ามัวหมองนักจงหักใจ"
+        )
+        result = self.kv.check_klon(poem, k_type=8)
+        self.assertIsInstance(result, list)
+        self.assertEqual(
+            result,
+            [
+                (
+                    "Rhyme error in Stanza (บทที่) 1: 'เหมือน' (Wak 2) "
+                    "does not rhyme with 'เตือด' (Wak 3)"
+                ),
+                (
+                    "Rhyme error in Stanza (บทที่) 1: 'เตือด' (Wak 3) "
+                    "does not rhyme with ['จะ', 'จาก', 'เรือน', 'ร้าง', 'แม่'] (Wak 4)"
+                ),
+            ],
+        )
+
+    def test_check_klon8_invalid_poem_4(self):
+        """Test that invalid klon8 poem with wrong inter-stanza rhyme is detected."""
+        poem = (
+            "แม่รักลูกลูกก็รู้อยู่ว่ารัก คนอื่นสักหมื่นแสนไม่แม้นเหมือน "
+            "จะกินนอนวอนว่าเมตตาเตือน จะจากเรือนร้างแม่ไปแต่ตัง "
+            "แม่วันทองของลูกจงกลับบ้าน เขาจะพาลว้าวุ่นแม่ทูนหัว "
+            "จะก้มหน้าลาไปมิได้กลัว แม่อย่ามัวหมองนักจงหักใจ"
+        )
+        result = self.kv.check_klon(poem, k_type=8)
+        self.assertIsInstance(result, list)
+        self.assertEqual(
+            result,
+            [
+                (
+                    "Inter-stanza rhyme error (ผิดสัมผัสระหว่างบท) "
+                    "between Stanza 1 and 2: 'ตัง' (Wak 4) "
+                    "does not rhyme with 'หัว' (Wak 2)"
+                )
+            ],
+        )
+
+    def test_check_klon(self):
+        """Test check_klon for Thai poem verification (k_type=4)."""
+        poem = (
+            "ฉันชื่อหมูกรอบ ฉันชอบกินไก่ แล้ววิ่งตามไป ไล่หมาน้ำทอง "
+            "ฉันมันคนเก่ง เอ๋งเอ๋งคะนอง มีคนจับจอง เป็นของน้องเธียร"
+        )
+        result = self.kv.check_klon(poem, k_type=4)
+        self.assertIsInstance(result, str)
+        self.assertEqual(
+            result, "The poem is correct according to the principle."
+        )
+
+        poem_invalid = (
+            "ฉันชื่อหมูกรอบ ฉันชอบกินไก่ แล้ววิ่งตามไล่ น้องหมาน้ำทอง "
+            "ฉันมันคนโหด เอ๋งเอ๋งคะนอง มีคนจับจอง เป็นของน้องเธียร"
+        )
+        result_invalid = self.kv.check_klon(poem_invalid, k_type=4)
+        self.assertIsInstance(result_invalid, list)
+        self.assertEqual(
+            result_invalid,
+            [
+                (
+                    "Rhyme error in Stanza (บทที่) 1: 'ไล่' (Wak 3) "
+                    "does not rhyme with ['น้อง', 'หมา'] (Wak 4)"
+                ),
+                (
+                    "Rhyme error in Stanza (บทที่) 2: 'โหด' (Wak 1) "
+                    "does not rhyme with ['เอ๋ง', 'เอ๋ง'] (Wak 2)"
+                ),
+            ],
+        )
 
 
 class KhaveeCheckSaraEdgeCasesTestCase(unittest.TestCase):
-
     """Edge-case tests for KhaveeVerifier.check_sara."""
 
     def setUp(self):

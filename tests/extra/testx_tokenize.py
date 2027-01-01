@@ -9,8 +9,6 @@ import unittest
 from pythainlp.tokenize import (
     nercut,
     sent_tokenize,
-    ssg,
-    subword_tokenize,
     tltk,
     word_tokenize,
 )
@@ -54,17 +52,6 @@ class SentTokenizeThaiSumTestCaseX(unittest.TestCase):
         )
 
 
-class SubwordTokenizeSSGTestCaseX(unittest.TestCase):
-    def test_subword_tokenize_ssg(self):
-        assert_segment_handles_none_and_empty(self, ssg.segment)
-        self.assertEqual(subword_tokenize(None, engine="ssg"), [])  # type: ignore[arg-type]
-        self.assertEqual(
-            subword_tokenize("แมวกินปลา", engine="ssg"), ["แมว", "กิน", "ปลา"]
-        )
-        self.assertIn("ดาว", subword_tokenize("สวัสดีดาวอังคาร", engine="ssg"))
-        self.assertNotIn("า", subword_tokenize("สวัสดีดาวอังคาร", engine="ssg"))
-
-
 class WordTokenizeNERCutTestCaseX(unittest.TestCase):
     def test_word_tokenize_nercut(self):
         self.assertIsNotNone(word_tokenize(TEXT_1, engine="nercut"))
@@ -85,7 +72,7 @@ class WordTokenizeBudouxTestCaseX(unittest.TestCase):
 
 
 class SentTokenizeTLTKTestCaseX(unittest.TestCase):
-    """Tests for tltk engine sent tokenization"""
+    """Tests for tltk engine sent tokenization."""
 
     def test_sent_tokenize_tltk(self):
         self.assertIsNotNone(
@@ -106,17 +93,21 @@ class SentTokenizeTLTKTestCaseX(unittest.TestCase):
                 engine="tltk",
             ),
         )
+        self.assertEqual(sent_tokenize("", engine="tltk"), [])
+        self.assertEqual(sent_tokenize(None, engine="tltk"), [])  # type: ignore[arg-type]
+        self.assertEqual(tltk.sent_tokenize(""), [])
+        self.assertEqual(tltk.sent_tokenize(None), [])  # type: ignore[arg-type]
 
 
 class SubwordTokenizeTLTKTestCaseX(unittest.TestCase):
-    """Tests for tltk engine subword tokenization"""
+    """Tests for tltk engine subword tokenization."""
 
     def test_subword_tokenize_tltk(self):
         assert_subword_tokenize_basic(self, "tltk")
 
 
 class SyllableTokenizeTLTKTestCaseX(unittest.TestCase):
-    """Tests for tltk engine syllable tokenization"""
+    """Tests for tltk engine syllable tokenization."""
 
     def test_tltk(self):
         assert_segment_handles_none_and_empty(self, tltk.segment)
@@ -140,7 +131,7 @@ class SyllableTokenizeTLTKTestCaseX(unittest.TestCase):
 
 
 class WordTokenizeTLTKTestCaseX(unittest.TestCase):
-    """Tests for tltk engine word tokenization"""
+    """Tests for tltk engine word tokenization."""
 
     def test_word_tokenize_tltk(self):
         self.assertIsNotNone(word_tokenize(TEXT_1, engine="tltk"))

@@ -6,6 +6,7 @@
 
 import hashlib
 import os
+import sys
 import unittest
 from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
@@ -614,6 +615,18 @@ class UtilTestCase(unittest.TestCase):
         self.assertIsNone(thaiword_to_date("วันไหน"))
 
     # ### pythainlp.util.trie
+
+    def test_trie_iteration_order(self) -> None:
+        self.assertEqual(list(Trie([])), [])
+        trie = Trie(["ข", "กข", "ก", "กค", "", "ก", "ขก"])
+        self.assertEqual(list(trie), ["", "ข", "ขก", "ก", "กข", "กค"])
+
+    def test_trie_iterate_long_words(self) -> None:
+        word = "ก" * (sys.getrecursionlimit() + 1)
+        words = [word, word + "ข", word + "ค", "ง"]
+        trie = Trie(words)
+        self.assertEqual(list(trie), words)
+        self.assertEqual(list(Trie(trie)), words)
 
     def test_trie(self):
         self.assertIsNotNone(Trie([]))

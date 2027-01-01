@@ -779,14 +779,17 @@ class NewmmGoldenTestCase(unittest.TestCase):
         self.assertEqual(next(gen), "ผม")
         self.assertEqual(list(gen), ["กิน", "ข้าว"])
 
-    def test_bfs_paths_graph(self):
+    def test_bfs_shortest_path(self):
         graph: Any = defaultdict(list)
         graph[0] = [1, 2]
         graph[1] = [3]
-        graph[2] = [3]
-        paths = list(newmm._bfs_paths_graph(graph, 0, 3))
-        self.assertEqual(paths, [[0, 1, 3], [0, 2, 3]])
-        self.assertEqual(list(newmm._bfs_paths_graph(graph, 3, 0)), [])
+        graph[2] = [3, 4]
+        graph[3] = [4]
+        # the first shortest path in edge insertion order
+        self.assertEqual(newmm._bfs_shortest_path(graph, 0, 3), [0, 1, 3])
+        self.assertEqual(newmm._bfs_shortest_path(graph, 0, 4), [0, 2, 4])
+        with self.assertRaises(ValueError):
+            newmm._bfs_shortest_path(graph, 4, 0)
 
 
 if __name__ == "__main__":

@@ -61,6 +61,8 @@ The minimum Python version is now 3.10.
 
 ### Fixed
 
+- `newmm` rebuilds the BFS path once, not at every step: no quadratic
+  slowdown on long ambiguous text, same output ([#1524])
 - `tcc_p.tcc` matches in place, not on `text[p:]`: about 15x faster on long
   text, same output ([#1529])
 
@@ -122,6 +124,7 @@ The minimum Python version is now 3.10.
 [#1509]: https://github.com/PyThaiNLP/pythainlp/pull/1509
 [#1511]: https://github.com/PyThaiNLP/pythainlp/pull/1511
 [#1512]: https://github.com/PyThaiNLP/pythainlp/pull/1512
+[#1524]: https://github.com/PyThaiNLP/pythainlp/pull/1524
 [#1526]: https://github.com/PyThaiNLP/pythainlp/pull/1526
 [#1528]: https://github.com/PyThaiNLP/pythainlp/pull/1528
 [#1529]: https://github.com/PyThaiNLP/pythainlp/pull/1529

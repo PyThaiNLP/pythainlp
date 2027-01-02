@@ -42,9 +42,8 @@ _RE_ENDING_CHAR: re.Pattern[str] = re.compile(_PAT_ENDING_CHAR)
 def _cut_subword(tokens: list[str]) -> list[str]:
     len_tokens = len(tokens)
     i = 0
-    while True:
-        if i == len_tokens:
-            break
+    # After a merge, i can step past the shortened list, so stop on >=.
+    while i < len_tokens:
         if _RE_ENDING_CHAR.search(tokens[i]) and i > 0 and len(tokens[i]) == 1:
             tokens[i - 1] += tokens[i]
             del tokens[i]

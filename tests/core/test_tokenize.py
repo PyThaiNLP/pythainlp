@@ -420,6 +420,11 @@ class TokenizeTestCase(unittest.TestCase):
         self.assertEqual(
             etcc._cut_subword(["ๆ", "ก", "า", "ข"]), ["ๆ", "กา", "ข"]
         )
+        # A merge at the last token used to step past the end of the list
+        # and raise IndexError.
+        self.assertEqual(etcc._cut_subword(["นๆ", "ๆ"]), ["นๆๆ"])
+        self.assertEqual(etcc.segment("นๆๆ"), ["นๆๆ"])
+        self.assertEqual(subword_tokenize("นๆๆ", engine="etcc"), ["นๆๆ"])
         self.assertIsNotNone(
             etcc.segment(
                 "หมูแมวเหล่านี้ด้วยเหตุผลเชื่อมโยงทางกรรมพันธุ์"

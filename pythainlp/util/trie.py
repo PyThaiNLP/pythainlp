@@ -209,7 +209,7 @@ def dict_trie(dict_source: Union[str, Iterable[str], Trie]) -> Trie:
 
     if isinstance(dict_source, str) and len(dict_source) > 0:
         # dict_source is a path to dictionary text file
-        with open(dict_source, encoding="utf8") as f:
+        with open(dict_source, encoding="utf-8-sig") as f:
             _vocabs = f.read().splitlines()
             trie = Trie(_vocabs)
     elif isinstance(dict_source, Iterable) and not isinstance(

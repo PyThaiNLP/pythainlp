@@ -93,6 +93,23 @@ def _next_letters(words: Iterable[str]) -> dict[str, str]:
     return following
 
 
+def _edits_at_start(text: str, letters: str) -> list[tuple[list[str], str]]:
+    """
+    List the single edits at the start of a text.
+
+    :param str text: text to edit
+    :param str letters: letters that an edit can add
+    :return: pairs of the possible new beginnings and the rest of the text
+    :rtype: list[tuple[list[str], str]]
+    """
+    edits = [(list(letters), text)]  # insert
+    if text:
+        edits.append((["", *letters], text[1:]))  # delete or replace
+    if len(text) > 1:
+        edits.append(([text[1] + text[0]], text[2:]))  # transpose
+    return edits
+
+
 def _edit_once(
     head: str,
     tail: str,
@@ -114,19 +131,14 @@ def _edit_once(
     :rtype: Iterator[tuple[str, str]]
     """
     for i in range(len(tail) + 1):
-        left, right = head + tail[:i], tail[i:]
+        left = head + tail[:i]
         letters = following.get(left)
         if letters is None:  # no dictionary word starts like this
             return
-        if right and (endings is None or right[1:] in endings):
-            yield left, right[1:]
-            for letter in letters:
-                yield left + letter, right[1:]
-        if len(right) > 1 and (endings is None or right[2:] in endings):
-            yield left + right[1] + right[0], right[2:]
-        if endings is None or right in endings:
-            for letter in letters:
-                yield left + letter, right
+        for beginnings, rest in _edits_at_start(tail[i:], letters):
+            if endings is None or rest in endings:
+                for beginning in beginnings:
+                    yield left + beginning, rest
 
 
 def _edit_transposed(

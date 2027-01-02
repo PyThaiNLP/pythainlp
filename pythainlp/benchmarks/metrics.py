@@ -100,31 +100,27 @@ def _error_rate(ref: Sequence[str], hyp: Sequence[str]) -> float:
         infinity if only the reference is empty
     :rtype: float
     """
-    r = len(ref)
-    h = len(hyp)
+    ref_length = len(ref)
+    if ref_length == 0:
+        return 0.0 if len(hyp) == 0 else float("inf")
+    if len(hyp) == 0:
+        return 1.0
 
-    # d[i][j] is the edit distance between ref[:i] and hyp[:j]
-    d = [[0] * (h + 1) for _ in range(r + 1)]
-    for i in range(r + 1):
-        d[i][0] = i
-    for j in range(h + 1):
-        d[0][j] = j
-
-    for i in range(1, r + 1):
-        for j in range(1, h + 1):
-            if ref[i - 1] == hyp[j - 1]:
-                d[i][j] = d[i - 1][j - 1]
+    # Edit distance is symmetric. Keep a single row for the shorter
+    # sequence, but always normalize by the original reference length.
+    longer, shorter = (ref, hyp) if ref_length >= len(hyp) else (hyp, ref)
+    row = list(range(len(shorter) + 1))
+    for i, left in enumerate(longer, 1):
+        diagonal, row[0] = row[0], i
+        for j, right in enumerate(shorter, 1):
+            above = row[j]
+            if left == right:
+                row[j] = diagonal
             else:
-                d[i][j] = min(
-                    d[i - 1][j - 1] + 1,  # substitution
-                    d[i][j - 1] + 1,  # insertion
-                    d[i - 1][j] + 1,  # deletion
-                )
+                row[j] = 1 + min(diagonal, row[j - 1], above)
+            diagonal = above
 
-    if r == 0:
-        return 0.0 if h == 0 else float("inf")
-
-    return d[r][h] / r
+    return row[-1] / ref_length
 
 
 def _normalize_references(
@@ -515,7 +511,4 @@ def character_error_rate(
         >>> print(f"CER: {cer:.4f}")
         CER: 0.3000
     """
-    ref_chars = list(reference)
-    hyp_chars = list(hypothesis)
-
-    return _error_rate(ref_chars, hyp_chars)
+    return _error_rate(reference, hypothesis)

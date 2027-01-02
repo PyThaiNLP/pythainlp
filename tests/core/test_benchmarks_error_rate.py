@@ -93,6 +93,17 @@ class ErrorRateTestCase(unittest.TestCase):
         self.assertEqual(_error_rate([], []), 0.0)
         self.assertEqual(_error_rate([], ["a"]), math.inf)
 
+    def test_error_rate_uses_original_reference_length(self) -> None:
+        short = ("ก", "ข")
+        long = ("ก",) + ("ค",) * 4096 + ("ข",)
+        for ref, hyp in ((short, long), (long, short)):
+            with self.subTest(reference_length=len(ref)):
+                expected = 4096 / len(ref)
+                self.assertEqual(_error_rate(ref, hyp), expected)
+                self.assertEqual(
+                    character_error_rate("".join(ref), "".join(hyp)), expected
+                )
+
     def test_character_error_rate_wrong_type(self) -> None:
         with self.assertRaises(TypeError):
             character_error_rate(None, "a")  # type: ignore[arg-type]

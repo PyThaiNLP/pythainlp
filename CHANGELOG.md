@@ -23,6 +23,8 @@ and this project adheres to
 
 - `contains_profanity()`, `find_profanity()`, and `censor_profanity()` reuse
   the dictionary trie between calls ([#1625])
+- `word_error_rate()` and `character_error_rate()` now compute edit distance
+  with a single row sized to the shorter input ([#1637])
 
 ### Fixed
 
@@ -52,6 +54,7 @@ and this project adheres to
 [#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
 [#1628]: https://github.com/PyThaiNLP/pythainlp/pull/1628
 [#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
+[#1637]: https://github.com/PyThaiNLP/pythainlp/pull/1637
 
 ## [5.4.1] - 2026-12-07
 

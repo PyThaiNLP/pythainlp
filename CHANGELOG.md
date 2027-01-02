@@ -25,6 +25,7 @@ and this project adheres to
   the dictionary trie between calls ([#1625])
 - `tokenize.longest`: find dictionary words with one trie walk per position
   (`Trie.prefixes()`), about 30 times faster on long texts; same output
+  ([#1640])
 
 ### Fixed
 
@@ -54,6 +55,7 @@ and this project adheres to
 [#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
 [#1628]: https://github.com/PyThaiNLP/pythainlp/pull/1628
 [#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
+[#1640]: https://github.com/PyThaiNLP/pythainlp/pull/1640
 
 ## [5.4.1] - 2026-12-07
 

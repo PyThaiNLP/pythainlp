@@ -4,6 +4,7 @@
 
 import unittest
 
+from pythainlp import thai_letters
 from pythainlp.spell import (
     NorvigSpellChecker,
     correct,
@@ -13,6 +14,23 @@ from pythainlp.spell import (
 )
 
 SENT_TOKS = ["เด็", "อินอร์เน็ต", "แรง"]
+
+
+def _edits1(word: str) -> set[str]:
+    """
+    Return every string one edit away, as in Peter Norvig's original code.
+
+    :param str word: input word
+    :return: strings with an edit distance of 1
+    :rtype: set[str]
+    """
+    splits = [(word[:i], word[i:]) for i in range(len(word) + 1)]
+    return (
+        {a + b[1:] for a, b in splits if b}
+        | {a + b[1] + b[0] + b[2:] for a, b in splits if len(b) > 1}
+        | {a + c + b[1:] for a, b in splits if b for c in thai_letters}
+        | {a + c + b for a, b in splits for c in thai_letters}
+    )
 
 
 class SpellTestCase(unittest.TestCase):
@@ -98,6 +116,55 @@ class SpellTestCase(unittest.TestCase):
         user_list_int = [24, 6, 2475]
         with self.assertRaises(TypeError):
             _ = NorvigSpellChecker(custom_dict=user_list_int)  # type: ignore[arg-type]
+
+    def test_norvig_same_as_brute_force(self):
+        # "x", "y", and "z" are not Thai letters, so an edit can move or
+        # delete them but not add them.
+        dictionary = [
+            "กข",
+            "ขก",
+            "กขค",
+            "ขคก",
+            "คกข",
+            "ขxก",
+            "yx",
+            "yzx",
+            "zxy",
+            "ycx",
+            "yกx",
+            "กขคง",
+            "งคขก",
+            "xกyข",
+        ]
+        words = ["ก", "xy", "xyz", "กข", "ขกค", "xกy", "yกข", "งกx", "zzz"]
+        for word in words:
+            once = _edits1(word)
+            twice = {e2 for e1 in once for e2 in _edits1(e1)}
+            for target in dictionary:
+                with self.subTest(word=word, target=target):
+                    checker = NorvigSpellChecker(
+                        custom_dict=[target], dict_filter=None
+                    )
+                    reachable = target in once or target in twice
+                    expected = target if reachable else word
+                    self.assertEqual(checker.spell(word), [expected])
+
+    def test_norvig_candidate_order(self):
+        checker = NorvigSpellChecker(
+            custom_dict={"กาง": 5, "กาก": 5, "กาน": 9, "กานต์": 99, "xx": 2},
+            dict_filter=None,
+        )
+        # One edit comes before two edits, whatever the frequency.
+        # Equal frequencies are sorted by code point.
+        self.assertEqual(checker.spell("กาฟ"), ["กาน", "กาก", "กาง"])
+        self.assertEqual(checker.spell("กาก"), ["กาก"])
+        self.assertEqual(checker.spell("กานตฟฟฟ"), ["กานตฟฟฟ"])
+        self.assertEqual(checker.spell("กานตฟ"), ["กานต์"])
+
+    def test_norvig_long_word(self):
+        word = "ก" * 10000
+        self.assertEqual(spell(word), [word])
+        self.assertEqual(correct(word), word)
 
     def test_issue_680_orst_filtering(self):
         """

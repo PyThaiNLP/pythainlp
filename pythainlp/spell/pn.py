@@ -18,11 +18,13 @@ from string import digits
 from typing import TYPE_CHECKING, Optional, Union, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, ItemsView, Iterable
+    from collections.abc import Callable, ItemsView, Iterable, Iterator
 
 from pythainlp import thai_digits, thai_letters
 from pythainlp.corpus import phupha, thai_orst_words
 from pythainlp.util import is_thai_char
+
+_THAI_LETTERS: frozenset[str] = frozenset(thai_letters)
 
 
 def _no_filter(word: str) -> bool:
@@ -73,38 +75,98 @@ def _keep(
     return dict_filter(word)
 
 
-def _edits1(word: str) -> set[str]:
+def _next_letters(words: Iterable[str]) -> dict[str, str]:
     """
-    Return the set of words with an edit distance of 1 from a word.
+    Map every prefix of the words to the Thai letters that can follow it.
+
+    An edit can only add a Thai letter, so other characters are left out.
+
+    :param Iterable[str] words: words to index
+    :return: prefixes, each with the Thai letters that follow it
+    :rtype: dict[str, str]
+    """
+    prefixes = {word[:i] for word in words for i in range(len(word) + 1)}
+    following = dict.fromkeys(prefixes, "")
+    for prefix in prefixes:
+        if prefix and prefix[-1] in _THAI_LETTERS:
+            following[prefix[:-1]] += prefix[-1]
+    return following
+
+
+def _edits_at_start(text: str, letters: str) -> list[tuple[list[str], str]]:
+    """
+    List the single edits at the start of a text.
+
+    :param str text: text to edit
+    :param str letters: letters that an edit can add
+    :return: pairs of the possible new beginnings and the rest of the text
+    :rtype: list[tuple[list[str], str]]
+    """
+    edits = [(list(letters), text)]  # insert
+    if text:
+        edits.append((["", *letters], text[1:]))  # delete or replace
+    if len(text) > 1:
+        edits.append(([text[1] + text[0]], text[2:]))  # transpose
+    return edits
+
+
+def _edit_once(
+    head: str,
+    tail: str,
+    following: dict[str, str],
+    endings: Optional[set[str]] = None,
+) -> Iterator[tuple[str, str]]:
+    """
+    Make one edit in the tail, wherever a dictionary word can still match.
+
+    An edit deletes, replaces, or inserts a character, or transposes two
+    adjacent characters.
+
+    :param str head: part of the word that is final
+    :param str tail: part of the word that can be edited
+    :param dict[str, str] following: prefixes from :func:`_next_letters`
+    :param Optional[set[str]] endings: endings of the dictionary words, to
+        skip a new tail that is not one of them. Use it for the last edit
+    :return: new (head, tail) pairs, split after the edit
+    :rtype: Iterator[tuple[str, str]]
+    """
+    for i in range(len(tail) + 1):
+        left = head + tail[:i]
+        letters = following.get(left)
+        if letters is None:  # no dictionary word starts like this
+            return
+        for beginnings, rest in _edits_at_start(tail[i:], letters):
+            if endings is None or rest in endings:
+                for beginning in beginnings:
+                    yield left + beginning, rest
+
+
+def _edit_transposed(
+    word: str, following: dict[str, str]
+) -> Iterator[tuple[str, str]]:
+    """
+    Make the double edits that change a pair of characters twice.
+
+    These start or end with a transposition and cannot be made as two
+    separate edits from left to right: "ab" to "b?a", "abc" to "ca",
+    "bca", or "cab".
 
     :param str word: input word
-    :return: set of words with an edit distance of 1
-    :rtype: set[str]
+    :param dict[str, str] following: prefixes from :func:`_next_letters`
+    :return: (head, tail) pairs, split after the edits
+    :rtype: Iterator[tuple[str, str]]
     """
-    splits = [(word[:i], word[i:]) for i in range(len(word) + 1)]
-    deletes = [L + R[1:] for L, R in splits if R]
-    transposes = [L + R[1] + R[0] + R[2:] for L, R in splits if len(R) > 1]
-    replaces = [L + c + R[1:] for L, R in splits if R for c in thai_letters]
-    inserts = [L + c + R for L, R in splits for c in thai_letters]
-
-    # Use set union for better performance than list concatenation
-    result = set(deletes)
-    result.update(transposes)
-    result.update(replaces)
-    result.update(inserts)
-
-    return result
-
-
-def _edits2(word: str) -> set[str]:
-    """
-    Return the set of words with an edit distance of 2 from a word.
-
-    :param str word: input word
-    :return: set of words with an edit distance of 2
-    :rtype: set[str]
-    """
-    return {e2 for e1 in _edits1(word) for e2 in _edits1(e1)}
+    for i in range(len(word) - 1):
+        left, first, second = word[:i], word[i], word[i + 1]
+        if left not in following:
+            return
+        for letter in following.get(left + second, ""):
+            yield left + second + letter + first, word[i + 2 :]
+        if i + 2 < len(word):
+            third, right = word[i + 2], word[i + 3 :]
+            yield left + third + first, right
+            yield left + second + third + first, right
+            yield left + third + first + second, right
 
 
 def _convert_custom_dict(
@@ -233,6 +295,8 @@ class NorvigSpellChecker:
         self.__WORDS: Counter[str] = Counter(dict(custom_dict))
         self.__WORDS += Counter()  # remove zero and negative counts
         self.__WORDS_TOTAL: int = sum(self.__WORDS.values())
+        # (_next_letters(), endings) of the words, built on first use
+        self.__index: Optional[tuple[dict[str, str], set[str]]] = None
 
     def dictionary(self) -> ItemsView[str, int]:
         """
@@ -345,12 +409,43 @@ class NorvigSpellChecker:
         """
         return self.__WORDS[word]
 
+    def _known_edits(self, word: str) -> list[str]:
+        """
+        Return the dictionary words closest to a word, within two edits.
+
+        :param str word: input word
+        :return: dictionary words with an edit distance of 1; if there are
+            none, those with an edit distance of 2
+        :rtype: list[str]
+        """
+        if self.__index is None:
+            words = self.__WORDS
+            endings = {w[i:] for w in words for i in range(len(w) + 1)}
+            self.__index = (_next_letters(words), endings)
+        following, endings = self.__index
+
+        once = _edit_once("", word, following, endings)
+        candidates = self.known({head + tail for head, tail in once})
+        if candidates:
+            return candidates
+
+        twice = {
+            left + right
+            for head, tail in set(_edit_once("", word, following))
+            for left, right in _edit_once(head, tail, following, endings)
+        }
+        twice.update(
+            head + tail for head, tail in _edit_transposed(word, following)
+        )
+        return self.known(twice)
+
     def spell(self, word: str) -> list[str]:
         """
         Return correctly spelled words that are similar to a word.
 
         The similarity is by edit distance. The returned words are sorted
         by word frequency in the spelling dictionary, in descending order.
+        Words with the same frequency are sorted by code point.
 
         First, if the word is spelled correctly, this method returns a
         list of exactly one word, which is the word itself.
@@ -385,15 +480,9 @@ class NorvigSpellChecker:
         if not word:
             return [""]
 
-        candidates = (
-            self.known([word])
-            or self.known(_edits1(word))
-            or self.known(_edits2(word))
-            or [word]
-        )
-        candidates.sort(key=self.freq, reverse=True)
+        candidates = self.known([word]) or self._known_edits(word) or [word]
 
-        return candidates
+        return sorted(candidates, key=lambda w: (-self.freq(w), w))
 
     def correct(self, word: str) -> str:
         """

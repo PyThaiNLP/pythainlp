@@ -23,6 +23,8 @@ and this project adheres to
 
 - `contains_profanity()`, `find_profanity()`, and `censor_profanity()` reuse
   the dictionary trie between calls ([#1625])
+- `spell()`, `correct()`: with `pn`, misspelled words are about 300 times
+  faster; candidates of equal frequency are sorted by code point ([#1639])
 
 ### Fixed
 
@@ -52,6 +54,7 @@ and this project adheres to
 [#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
 [#1628]: https://github.com/PyThaiNLP/pythainlp/pull/1628
 [#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
+[#1639]: https://github.com/PyThaiNLP/pythainlp/pull/1639
 
 ## [5.4.1] - 2026-12-07
 

@@ -42,6 +42,8 @@ and this project adheres to
   January, and text after a directive no longer drops its value ([#1628])
 - `tokenize.longest`: Latin letters and digits keep their case instead of
   being lowercased ([#1633])
+- Iterating over or copying a `Trie` with a word longer than Python's
+  recursion limit no longer raises `RecursionError` ([#1638])
 
 [#1617]: https://github.com/PyThaiNLP/pythainlp/pull/1617
 [#1618]: https://github.com/PyThaiNLP/pythainlp/pull/1618
@@ -52,6 +54,7 @@ and this project adheres to
 [#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
 [#1628]: https://github.com/PyThaiNLP/pythainlp/pull/1628
 [#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
+[#1638]: https://github.com/PyThaiNLP/pythainlp/pull/1638
 
 ## [5.4.1] - 2026-12-07
 

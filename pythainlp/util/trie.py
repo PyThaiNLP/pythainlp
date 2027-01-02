@@ -168,20 +168,31 @@ class Trie(Iterable[str]):
         :return: iterator of words
         :rtype: Iterator[str]
         """
+        if self.root.end:
+            yield ""
+        if not self.root.children:
+            return
 
-        # DFS through the trie to yield all stored words.
-        # A shared mutable prefix list is appended/popped to avoid
-        # O(k²) list copies that a stack-based approach would incur.
-        def _dfs(node: Trie.Node, prefix: list[str]) -> Iterator[str]:
+        # Keep one child iterator per level so deep words do not use the
+        # Python call stack. Siblings share a single mutable prefix.
+        prefix: list[str] = []
+        stack = [iter(self.root.children.items())]
+        while stack:
+            entry = next(stack[-1], None)
+            if entry is None:
+                stack.pop()
+                if prefix:
+                    prefix.pop()
+                continue
+
+            char, node = entry
+            prefix.append(char)
             if node.end:
                 yield "".join(prefix)
             if node.children:
-                for ch, child in node.children.items():
-                    prefix.append(ch)
-                    yield from _dfs(child, prefix)
-                    prefix.pop()
-
-        yield from _dfs(self.root, [])
+                stack.append(iter(node.children.items()))
+            else:
+                prefix.pop()
 
     def __len__(self) -> int:
         """

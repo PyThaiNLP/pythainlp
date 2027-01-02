@@ -27,7 +27,7 @@ and this project adheres to
 ### Fixed
 
 - `subword_tokenize()`: with `etcc`, some text that ends with "ๆ", such as
-  "Noๆ" or "นๆๆ", no longer raises `IndexError`
+  "Noๆ" or "นๆๆ", no longer raises `IndexError` ([#1641])
 - `sent_tokenize()`: with `whitespace` or `whitespace+newline`, a word list
   that ends with a separator no longer gets an empty last sentence ([#1617])
 - `thaiword_to_time()`: an hour above 23 or a minute above 59 raises
@@ -54,6 +54,7 @@ and this project adheres to
 [#1625]: https://github.com/PyThaiNLP/pythainlp/pull/1625
 [#1628]: https://github.com/PyThaiNLP/pythainlp/pull/1628
 [#1633]: https://github.com/PyThaiNLP/pythainlp/pull/1633
+[#1641]: https://github.com/PyThaiNLP/pythainlp/pull/1641
 
 ## [5.4.1] - 2026-12-07
 
